@@ -1,0 +1,1 @@
+n=$(( $(ls ans*|wc -l)+1 )); timeout 580 python3 go.py $n; m=$(( $(ls ans*|wc -l)+1 )); [ -f raw$(printf %02d $m) ] && python3 -I op.py $m ${1:-1800}
