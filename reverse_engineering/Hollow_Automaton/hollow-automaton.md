@@ -96,7 +96,7 @@ The result self-verifies: a wrong answer gives a wrong keystream, and the next l
 
 The full solve is Python 3 with `numpy`, `sympy`, `networkx` and `ortools`, plus one small C++ helper. It reproduces the flag from the raw file
 
-- **GitHub:** https://github.com/Ahamed-2008/bypass_ctf_2026/tree/dhanish/scripts/hollow-automaton
+- **GitHub:** https://github.com/Ahamed-2008/bypass_ctf_2026/tree/main/scripts/hollow-automaton
 
 ```bash
 pip install -r requirements.txt

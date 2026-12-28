@@ -51,7 +51,7 @@ The glyphs match the Hylian alphabet. Some letters share a glyph, including `F` 
 
 ## 4. Script
 
-The [separate scripts ZIP](the-silence-of-fireflies-scripts.zip) contains `solve.py` and `requirements.txt`. The script reads the three WAVs directly from the handout ZIP, prints the Morse clue, and saves `fireflies-spectrogram.png` for the visual transcription in Stage 2. It uses Python 3, NumPy, and Pillow.
+**Github:** https://github.com/Ahamed-2008/bypass_ctf_2026/tree/main/scripts/the-silence-of-fireflies-scripts
 
 ```bash
 python3 -m pip install -r requirements.txt

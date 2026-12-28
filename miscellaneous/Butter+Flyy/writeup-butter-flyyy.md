@@ -52,7 +52,7 @@ BYPASS_CTF{YOu_GOt_FlaG}
 
 ## 4. Script
 
-- **Github**:https://github.com/Ahamed-2008/bypass_ctf_2026/tree/dhanish/scripts/butter-flyyy-scripts
+- **Github:** https://github.com/Ahamed-2008/bypass_ctf_2026/tree/main/scripts/butter-flyyy-scripts
 
 ```bash
 python3 -m pip install -r requirements.txt

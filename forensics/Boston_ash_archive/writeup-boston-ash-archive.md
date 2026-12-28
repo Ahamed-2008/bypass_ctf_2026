@@ -44,10 +44,7 @@ leetspeak — fitting the challenge's fire-and-ash story.
 
 ## 4. Script
 
-- **GitHub:** _(link to be added)_
-- Path: `ctf-writeups/scripts/boston-ash-archive/` — `s1.py`–`s4.py` and `dump.py` do the
-  page/stripe repair and WAL replay against the SQLite file, then extract and verify the
-  hidden archive.
+- **GitHub:** https://github.com/Ahamed-2008/bypass_ctf_2026/tree/main/scripts/boston-ash-archive
 
 ## 5. Flag
 

@@ -100,10 +100,10 @@ The result self-verifies: a wrong answer gives a wrong keystream, and the next l
 
 ## 4. Script
 
-The full solve is Python 3 with `numpy`, `sympy`, `networkx` and `ortools`, plus one small C++ helper. It reproduces the flag from the raw file in about three and a half minutes, and more than half of that is one puzzle (Scarred Inscription, layer 27):
+The full solve is Python 3 with `numpy`, `sympy`, `networkx` and `ortools`, plus one small C++ helper.
 
-- **GitHub:** *(link to be added)*
-- Path: `ctf-writeups/scripts/cordyceps-census/` — `census_core.py` (CSV reader), `recover_dispatch.py` (sudoku and glyphs), `solve_archive.py` (opens each layer and picks the solver by puzzle name), `lib.py` (shared modular and GF(2) solvers), `solvers/` (one file per puzzle type), `qap.cpp` (placement search for Coupled Placement), and `run_all.sh` (runs both stages in order).
+- **GitHub:** https://github.com/Ahamed-2008/bypass_ctf_2026/tree/main/scripts/cordyceps-census
+
 
 ```bash
 pip install -r requirements.txt

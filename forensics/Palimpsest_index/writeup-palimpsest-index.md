@@ -59,10 +59,7 @@ accepted).
 
 ## 4. Script
 
-- **GitHub:** _(link to be added)_
-- Path: `ctf-writeups/scripts/palimpsest-index/` — `parse.py` (sector/CRC parser),
-  `chain.py` and `tree.py` (walk the `prev`-linked chain), `dispatch.py` and `dec.py`
-  (fragment XOR + zlib decode to the dispatch string).
+- **GitHub:** https://github.com/Ahamed-2008/bypass_ctf_2026/tree/main/scripts/palimpsest-index
 
 ## 5. Flag
 

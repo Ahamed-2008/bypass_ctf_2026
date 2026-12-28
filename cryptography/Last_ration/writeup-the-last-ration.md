@@ -62,10 +62,7 @@ even read.
 
 ## 4. Script
 
-- **GitHub:** _(link to be added)_
-- Path: `ctf-writeups/scripts/the-last-ration/` — `match.py` (cross-ratio ticket
-  matcher), `solve.py` (lattice reduction, key rebuild and decrypt). Needs `fpylll` and
-  a crypto library for SHA-256/SHAKE/HMAC.
+- **GitHub:** https://github.com/Ahamed-2008/bypass_ctf_2026/tree/main/scripts/the-last-ration
 
 ## 5. Flag
 

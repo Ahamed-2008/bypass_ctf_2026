@@ -47,10 +47,8 @@ the whole chain was solved correctly.
 
 ## 4. Script
 
-- **GitHub:** _(link to be added)_
-- Path: `ctf-writeups/scripts/winter-protocol/` — `solvers.py` (one solver per puzzle
-  type), `driver.py` (walks the chain and reproduces the full run), plus `shape.py` /
-  `show.py` helpers for inspecting record structure.
+- **GitHub:** https://github.com/Ahamed-2008/bypass_ctf_2026/tree/main/scripts/winter-protocol
+
 
 ## 5. Flag
 

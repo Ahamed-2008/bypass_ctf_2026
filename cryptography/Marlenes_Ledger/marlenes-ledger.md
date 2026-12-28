@@ -93,8 +93,7 @@ Every answer self-verifies against the next page's SHA-256, so there is no guess
 
 The full solve is Python 3 standard library only and reproduces the flag from the raw JSON in about 6 seconds:
 
-- **GitHub:** *(link to be added)*
-- Path: `ctf-writeups/scripts/marlenes-ledger/` — `ledger_core.py` (calibration solvers, native token and page decryption), `lib.py` (note loader and answer checker), `note01.py`–`note23.py` (one solver per note), and `run_all.sh` (runs the whole chain in order).
+- **GitHub:** https://github.com/Ahamed-2008/bypass_ctf_2026/tree/main/scripts/marlenes-ledger-scripts
 
 ```bash
 LEDGER=Marlenes_Ledger.json ./run_all.sh

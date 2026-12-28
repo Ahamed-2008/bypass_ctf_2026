@@ -61,11 +61,7 @@ For reference, the final message is
 
 ## 4. Script
 
-- **GitHub:** _(link to be added)_
-- Path: `ctf-writeups/scripts/palimpsest-machine/` — `solve.py` checks all the traffic
-  and prints the flag (needs the `cryptography` package); it is run as
-  `python3 -I solve.py <folder-of-challenge-files>`. The other files in the folder are
-  the analysis scripts used while recovering the stepping rule.
+- **GitHub:** https://github.com/Ahamed-2008/bypass_ctf_2026/tree/main/scripts/palimpsest-machine
 
 ## 5. Flag
 

@@ -65,7 +65,7 @@ Look up that key and revision in the backup catalogue. The latest verified snaps
 
 ## 4. Script
 
-The [separate scripts ZIP](greyhaven-the-last-evacuation-scripts.zip) contains `solve.py` for the evidence joins and `formats.py` for reading PNG text fields, PCAP acknowledgements, and FAT12 recorder files. The solver uses the Python 3.9+ standard library. It prints the candidate chains and emits the flag only when one chain reaches closure.
+**GitHub:** https://github.com/Ahamed-2008/bypass_ctf_2026/tree/main/scripts/greyhaven-the-last-evacuation-scripts
 
 ```bash
 python3 solve.py /path/to/Greyhaven_The_Last_Evacuation.zip

@@ -53,10 +53,7 @@ answers are correct, a readable entry 55 confirms the whole chain.
 
 ## 4. Script
 
-- **GitHub:** _(link to be added)_
-- Path: `ctf-writeups/scripts/obsidian-lattice/` — `lib1.py` / `lib2.py` (chain core and
-  puzzle framework), `r1.py`–`r19.py` (per-entry solvers), `modlib.py` (the RANSAC-style
-  linear solver used for the false-distance ordering), plus the `go.py` / `op.py` driver.
+- **GitHub:** https://github.com/Ahamed-2008/bypass_ctf_2026/tree/main/scripts/obsidian-lattice
 
 ## 5. Flag
 

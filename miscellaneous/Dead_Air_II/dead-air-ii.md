@@ -89,7 +89,7 @@ The result self-verifies: once the live rounds are done, the terminal prints the
 
 The offline solve is Python 3 standard library only and reproduces all seven circuits and the final code in under a second. The live rounds need a browser on the running terminal:
 
-- **GitHub:** https://github.com/Ahamed-2008/bypass_ctf_2026/tree/dhanish/scripts/dead-air-ii
+- **GitHub:** https://github.com/Ahamed-2008/bypass_ctf_2026/tree/main/scripts/dead-air-ii
 
 ```bash
 ./run_all.sh

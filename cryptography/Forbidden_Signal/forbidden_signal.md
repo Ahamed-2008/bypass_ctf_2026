@@ -90,10 +90,7 @@ rolled a non-standard field.)
 The full solver — recover `H`, recover `S`, forge, across all conventions — lives in the
 repo rather than inline here:
 
-- **GitHub:** _(link to be added)_
-- Path: `ctf-writeups/scripts/aes-gcm-nonce-reuse/` — `solve.py` (forgery + ranked
-  conventions), `forge.py`, `variants.py`, `validate.py` (sanity-checks the math against
-  a real library and the NIST GCM test vector).
+- **GitHub:** https://github.com/Ahamed-2008/bypass_ctf_2026/tree/main/scripts/forbidden_signal
 
 ## 5. Flag
 

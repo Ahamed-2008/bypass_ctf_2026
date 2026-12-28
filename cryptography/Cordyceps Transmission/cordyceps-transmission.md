@@ -129,10 +129,9 @@ Every layer self-verifies against the next SHA-256 or CRC32, so there is no gues
 
 ## 4. Script
 
-The solve is Python 3. Most of it is standard library only (`hashlib`, `hmac`, `zlib`, `struct`, `itertools`); two sub-puzzles pull in extras — `numpy` (folios 1 and 9) and OR-Tools CP-SAT (folio 4's projection grid). The whole chain reproduces the flag from the raw `.dat` in well under a minute.
+The solve is Python 3. Most of it is standard library only (`hashlib`, `hmac`, `zlib`, `struct`, `itertools`); two sub-puzzles pull in extras — `numpy` (folios 1 and 9) and OR-Tools CP-SAT (folio 4's projection grid).
 
-- **GitHub:** *(link to be added)*
-- Path: `ctf-writeups/scripts/cordyceps-transmission/` — `d.py` (Layer A: all 11 ECC decoders + archive decryption), `e.py` (Layer B: Berlekamp–Welch dispatch + the `dl(n, prev)` folio decryptor), `lib.py` (shared GF(2)/GF(p)/GF(2^8) linear algebra, RANSAC, CRT, discrete log, twin-polynomial split), `show.py` (decrypt + inspect folio N), `s1.py`–`s19.py` (one solver per folio, two cryptograms each), `chk.py` (end-to-end integrity re-check), and `run_all.sh` (runs the whole chain in order).
+- **GitHub:** https://github.com/Ahamed-2008/bypass_ctf_2026/tree/main/scripts/cordyceps-transmission
 
 ```bash
 DAT=Cordyceps_Transmission.dat ./run_all.sh

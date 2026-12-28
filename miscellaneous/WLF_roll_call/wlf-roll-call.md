@@ -72,8 +72,7 @@ All 36 inner records solved cleanly in Python (with NumPy vectorization on the l
 
 The chain helpers and intermediate solvers used during the solve are organized as:
 
-- **GitHub:** *(link to be added)*
-- Path: `ctf-writeups/scripts/wlf-roll-call/` — `chain.py` (outer BLAKE2b stream decryptor and SHA-256 verifier), `wc_chain.py` (inner SHAKE256 + zlib decryptor and CSV parser), `solve_seq8_r0.py` (24×24 damaged nonogram DP solver), plus the individual sequence solvers for `C01`–`C35` and `WC` sequences `1`–`18`.
+- **GitHub:** https://github.com/Ahamed-2008/bypass_ctf_2026/tree/main/scripts/wlf-roll-call
 
 ## 5. Flag
 

@@ -78,8 +78,7 @@ The result self-verifies: a wrong key or rule gives random bytes, while the righ
 
 The full solve is Python 3 standard library only and reproduces the flag from the two raw files in under a second:
 
-- **GitHub:** *(link to be added)*
-- Path: `ctf-writeups/scripts/dns-txid-breadcrumb/` — `pcap_core.py` (pcap and DNS reader), `inspect_pcap.py` (field table, decoy name and transaction ID split), `solve.py` (key recovery, keystream and decryption), and `run_all.sh` (runs both stages in order).
+- **GitHub:** https://github.com/Ahamed-2008/bypass_ctf_2026/tree/main/scripts/crossstalk-scripts
 
 ```bash
 PCAP=capture.pcap DUMP=dump.bin ./run_all.sh

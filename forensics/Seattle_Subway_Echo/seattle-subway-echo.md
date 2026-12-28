@@ -91,16 +91,7 @@ Feeding the stage-18 answers into record 19 decrypts straight to the flag.
 
 All solvers are Python 3 (stdlib + `numpy`), one file per stage:
 
-- **GitHub:** *(link to be added)*
-- Path: `ctf-writeups/scripts/seattle-subway-echo/` (also attached as `seattle-subway-echo-scripts.zip`)
-  - `solve_all.sh` — runs the whole chain end to end and prints the flag (about 40 s):
-    `./solve_all.sh Seattle_Subway_Echo.wav [workdir]`
-  - `a.py` — RIFF chunk parser (run it alone to dump `bCFG`).
-  - `b.py` — layer 1: impulse-response calibration, exact deconvolution, token, HMAC keystream, inflate.
-  - `c.py` — layer 2: tone decoding of the dispatch, `ecAR` parsing, SHAKE256 record decryption.
-  - `drv.py` — walks the record chain with the answers so far and dumps the next `stageN.json`; `show.py` pretty-prints one.
-  - `lib.py` — modular Gaussian elimination and matrix inverse; `pairs.py` — sum/product + polynomial square root (stages 10 and 17).
-  - `s1.py` … `s18.py` — one solver per record. Stage 13 is split into `s13.py` (column cipher) and `s13b.py` (carrier). `t18.py` extracts the stage-18 audio before `s18.py` runs.
+- **GitHub:** https://github.com/Ahamed-2008/bypass_ctf_2026/tree/main/scripts/seattle-subway-echo
 
 ## 5. Flag
 

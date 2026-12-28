@@ -53,8 +53,8 @@ Where Python backtracking got slow on the harder combinatorial notes (notes 10, 
 
 The chain helper and individual note solvers live in the repo rather than inline here:
 
-- **GitHub:** _(link to be added)_
-- Path: `ctf-writeups/scripts/the-reservoir-crossing/` — `nb_util.py` (SHA-256 + HMAC-SHA256 CTR + zlib page decryptor/verifier), `solve_p1.py` (initial register token), and `solve_n1.py` through `solve_n20.py` (with C++ helpers `solve_n10.cpp`, `solve_n12.cpp`, `solve_n15.cpp`, and `solve_n20.cpp`).
+- **GitHub:** https://github.com/Ahamed-2008/bypass_ctf_2026/tree/main/scripts/the_reservoir_crossing_scripts
+
 
 ## 5. Flag
 

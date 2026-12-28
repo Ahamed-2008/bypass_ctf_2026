@@ -89,17 +89,10 @@ Pick 20 random samples, reduce the lattice with LLL and round with Babai. If the
 
 ## 4. Script
 
-The solve is split into one script per stage. Put `The_Ladder_Tax.png` beside them and run `./run.sh` (needs `python3`, `numpy`, `Pillow` and `g++`; about 40 seconds):
+The solve is split into one script per stage.
 
-- **GitHub:** *(link to be added)*
-- Path: `ctf-writeups/scripts/the-ladder-tax/`
-  - `01_frames.py` — parse the APNG and group frames by delay.
-  - `02_residuals.py`, `03_cells_and_text_plane.py` — recon: residuals, cell sizes and the readable text plane (`work/out/W.png`).
-  - `04_walsh_shards.py`, `05_join_shards.py` — recover the planes, verify both shards and join the JSON.
-  - `06_radon_grid.py` — repair the views, read the anchors and solve the grid.
-  - `07_route.cpp` — find the optimal route.
-  - `08_open_envelope.py` — decrypt the first envelope.
-  - `09_hnp_lattice.py` — solve the lattice problem and print the flag.
+- **GitHub:** https://github.com/Ahamed-2008/bypass_ctf_2026/tree/main/scripts/the-ladder-tax
+
 
 ## 5. Flag
 

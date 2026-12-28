@@ -165,16 +165,7 @@ Every layer self-verifies against the next SHA-256 or CRC32, so there is no gues
 
 The solve is Python 3 in two stages. Stage 1 (the 44-experiment notebook and the dispatch recovery) is standard library only. Stage 2 (the folio chain) adds `numpy` and OR-Tools CP-SAT for the regression and grid-constraint cryptograms. The whole pipeline reproduces the flag from the raw JSON.
 
-- **GitHub:** *(link to be added)*
-- Path: `ctf-writeups/scripts/salt-lake-cipher/`
-  - `stage1_notebook/` — `sl.py` (chain loader + page unsealer), `s1.py`–`s44.py` (one solver per experiment; `s44.py` also unseals the archive to `inner.json`), `in1.py` (modulus vote + twin-polynomial split → `disp.bin`), `lib.py` (shared GF(p)/matrix helpers).
-  - `stage2_folios/` — `ar.py` (folio decryptor from `inner.json` + `disp.bin`), `sv.py` / `sv2.py` / `sv3.py` (registry of ~40 per-cryptogram solvers), `go.py` (drives folios 1–19 in order), `lib.py`.
-  - `run_all.sh` — runs both stages end to end.
-
-```bash
-# place Salt_Lake_Cipher.json in stage1_notebook/, then:
-./run_all.sh
-```
+- **GitHub:** https://github.com/Ahamed-2008/bypass_ctf_2026/tree/main/scripts/salt-lake-cipher
 
 ## 5. Flag
 
