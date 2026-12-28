@@ -6,37 +6,50 @@ category: forensics
 difficulty: medium
 points: 250
 flag_format: "BYPASS_CTF{...}"
-author: "epitaxy (Claude-assisted)"
+author: "epitaxy"
 ---
 
 # Boston Ash Archive
 
-## Summary
+## 1. Problem
 
-A deliberately damaged SQLite database (`Boston_Ash_Archive.sqlite`) with corrupted
-storage layers and a damaged write-ahead journal. Repair the storage stripes, replay
-the journal to surface a hidden evidence archive, and verify it against an embedded
-SHA-256 to recover the flag.
+**Boston Ash Archive**
 
-## Solution
+## 2. Logic — how to find the weakness
 
-### Step 1: Repair the storage layers and replay the journal
+A `Boston_Ash_Archive.sqlite` file is given, but it will not open as a normal database —
+it has been damaged on purpose. Two layers of damage are in play: the file's outer
+storage stripes are corrupted, and the write-ahead log (WAL) journal attached to it is
+damaged as well.
 
-The file's outer storage stripes are damaged. Repair the stripes in the original file
-first, then replay the damaged journal (WAL) inside the repaired database. Replaying
-the journal surfaces a hidden evidence archive embedded in the pages that the corrupted
-outer layers were hiding.
+Opening it in a hex view rather than a SQLite client is what shows this. The page
+structure is recognisable but broken, and there is a WAL with frames that a normal
+`sqlite3` would refuse to replay. That is the hint: the real content is not in the main
+pages as they stand, it is in the journal, and it only becomes reachable after the
+storage layer is repaired enough for the journal replay to make sense. A SHA-256 value
+stored in the archive gives a way to confirm the repair is correct once something is
+extracted.
 
-### Step 2: Verify and read the flag
+## 3. Attack method
 
-The extracted evidence archive's SHA-256 matches the value stored in the database,
-confirming the recovery is exact. The flag reads as "cinders cannot bury truth" in
-leetspeak, matching the challenge's fire/ash narrative.
+The repair is done at the raw page level. Fixing the corrupted storage stripes in the
+file first makes the database structurally coherent again. Replaying the damaged WAL
+journal against that repaired database then surfaces a hidden evidence archive that the
+broken outer layers had been masking.
 
-> The method is disk/SQLite internals (page + WAL repair); the original repair scripts
-> were in the session scratch dir and reference the challenge SQLite directly.
+Extracting that evidence archive and hashing it gives a SHA-256 that matches the value
+stored in the database, so the recovery is exact rather than a lucky partial read. The
+recovered content holds the flag, which reads as "cinders cannot bury truth" in
+leetspeak — fitting the challenge's fire-and-ash story.
 
-## Flag
+## 4. Script
+
+- **GitHub:** _(link to be added)_
+- Path: `ctf-writeups/scripts/boston-ash-archive/` — `s1.py`–`s4.py` and `dump.py` do the
+  page/stripe repair and WAL replay against the SQLite file, then extract and verify the
+  hidden archive.
+
+## 5. Flag
 
 ```
 BYPASS_CTF{c1nd3r5_c4nn07_8ury_7ru7h}

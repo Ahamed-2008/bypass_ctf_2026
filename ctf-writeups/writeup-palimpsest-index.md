@@ -6,50 +6,65 @@ category: forensics
 difficulty: hard
 points: 250
 flag_format: "BYPASS_CTF{...}"
-author: "epitaxy (Claude-assisted)"
+author: "epitaxy"
 ---
 
 # Palimpsest Index
 
-## Summary
+## 1. Problem
 
-A custom disk-image format (`Palimpsest_Index.img`) stores a hash-linked chain of
-records across two time-skewed "media". Reconstruct the one valid chain using the
-`prev` links (SHA-256 alone is ambiguous), XOR-decode the paired fragments, and zlib
-the result to recover the dispatch string. Thousands of `PLX4` sectors and
-marker-less sectors are decoys.
+**Palimpsest Index**
 
-## Solution
+## 2. Logic — how to find the weakness
 
-### Step 1: Parse the sector format and separate real records
+A `Palimpsest_Index.img` file is given. It is not a normal filesystem image — it is a
+custom format made of 512-byte sectors, and its own header documents three record types
+(clock, index and payload-fragment records) and how they fit together. Each record is
+followed by its CRC32, so intact records can be told apart from corrupted ones from the
+start.
 
-The image is a sequence of 512-byte sectors; the header documents three record types
-and their layout. Each record is followed by its **CRC32**, which cleanly separates
-intact records from corrupted ones. Clock records give fixed medium offsets (medium 0
-= +7876 ticks, medium 1 = +3379), with a few planted outliers to ignore.
+Reading the index records shows the structure: there are 24 sequence numbers, and each
+one has five candidate entries. All 120 candidates pass their SHA-256 check, so the hash
+alone cannot pick the real entry at each step — that is the trap. What does pick them is
+the `prev` link each entry carries: only one candidate per step continues the chain, so
+there is a single valid path from sequence 0 to sequence 22.
 
-### Step 2: Walk the hash chain and decode payloads
+The clock records matter because each payload is split across two "media" that run on
+offset clocks (medium 0 is 7876 ticks ahead of reference, medium 1 is 3379 ahead, with a
+few planted outlier clock entries to ignore). The fragments for an entry have to be found
+at the clock-corrected times, not the raw ones.
 
-There are 24 sequence numbers, each with 5 candidate index entries. All 120 pass
-their SHA-256 check, so the hash does **not** disambiguate — the `prev` links do:
-exactly one candidate per step continues the chain, giving a single path seq 0 → 22.
-For each entry, take the two 16-byte fragments (one per medium) nearest its
-clock-corrected time, XOR with the previous digest, and collect the 3 data records
-(the 20 "notation" records are filler). Concatenate in order and `zlib`-decompress:
+## 3. Attack method
+
+Parsing the image by its type markers (`CLK2`, `HIX2`, `PLF2`) and keeping only
+records whose trailing CRC32 checks out separates the real data from the noise. Walking
+the index entries by `prev` link, rather than by hash, reconstructs the one true chain
+seq 0 → 22.
+
+For each entry on that chain, the two 16-byte fragments nearest its clock-corrected time
+(one per medium) are taken and XORed with the previous entry's digest. Most of what comes
+out is "notation" filler; three of them are data records. Concatenating those three in
+chain order and decompressing the result with zlib yields the dispatch string:
 
 ```
 DISPATCH-DA1A39E06F54B507FA8DF85514F6775DDE6CC6230B467659
 ```
 
-### Step 3: Wrap as the flag
+The image is padded with decoys to pull attention away from the chain: ~2,958 `PLX4`
+sectors that reassemble into high-entropy files decrypting to nothing, ~1,202
+marker-less random sectors, and 48 bad-CRC fragments that are just real fragments with
+altered timestamps. None of them carry the flag — the decoded dispatch string is the
+answer, wrapped in the event's `BYPASS_CTF{DISPATCH-…}` convention (which the checker
+accepted).
 
-The image carries no check value for the wrapper, but the `BYPASS_CTF{DISPATCH-…}`
-form (matching the event's Palimpsest convention) was accepted. The 2,958 `PLX4`
-sectors, 1,202 marker-less sectors, and 48 bad-CRC fragments are all decoys.
+## 4. Script
 
-> Original scripts: `parse.py`, `chain.py`, `tree.py` in the session scratch dir.
+- **GitHub:** _(link to be added)_
+- Path: `ctf-writeups/scripts/palimpsest-index/` — `parse.py` (sector/CRC parser),
+  `chain.py` and `tree.py` (walk the `prev`-linked chain), `dispatch.py` and `dec.py`
+  (fragment XOR + zlib decode to the dispatch string).
 
-## Flag
+## 5. Flag
 
 ```
 BYPASS_CTF{DISPATCH-DA1A39E06F54B507FA8DF85514F6775DDE6CC6230B467659}

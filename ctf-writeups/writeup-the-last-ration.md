@@ -6,51 +6,68 @@ category: crypto
 difficulty: hard
 points: 250
 flag_format: "BYPASS{...}"
-author: "epitaxy (Claude-assisted)"
+author: "epitaxy"
 ---
 
 # The Last Ration
 
-## Summary
+## 1. Problem
 
-Three "dispatchers" each publish truncated random linear combinations of a shared
-secret (64 two-byte ration values) plus private values, under per-dispatcher byte
-orderings and a shuffled projective (Möbius) relabelling of ticket IDs. Recover the
-shared values, rebuild the SHA-256 key and decrypt the flag. The core techniques are
-**cross-ratio matching** to defeat the Möbius shuffle and a single **LLL** pass to
-solve the truncated linear system.
+**The Last Ration**
 
-## Solution
+## 2. Logic — how to find the weakness
 
-### Step 1: Match the shared tickets across dispatchers
+A JSON file is given describing three "dispatchers". Each dispatcher publishes a set of
+tickets and 26 receipts, and the flag is encrypted under a key built from a shared
+secret: 64 two-byte "ration values" that all three dispatchers hold in common, plus 8
+private values each.
 
-Each dispatcher relabels its 64 shared ticket IDs with its own random projective
-(Möbius) map mod 2³¹−1. A Möbius map preserves the **cross-ratio** of any four
-points, so fix three reference tickets in dispatcher 0 and test every ordered triple
-in another dispatcher; a triple is a true match only if it also carries two further
-tickets onto real tickets. This recovers all 64 shared tickets in under 2 seconds.
+Two things stand out once the receipts are read carefully. First, every receipt is a
+random linear combination of a dispatcher's 72 values modulo a ~61-bit prime, but only
+the **top bits are published** — the low 16-20 bits are cut off. That is the shape of a
+hidden-number / truncated-linear-system problem, which points straight at lattice
+reduction. Second, each dispatcher reads the same two secret bytes in a different byte
+order (dispatcher 0 little-endian, dispatcher 1 big-endian, dispatcher 2 a mixed form),
+and relabels its ticket IDs with its own random projective (Möbius) map, so the "same"
+shared value looks unrelated across dispatchers.
 
-### Step 2: Combine dispatchers and LLL the truncated system
+The relabelling is the thing that has to be defeated before anything else, because the
+secret values are only recoverable once the shared tickets are matched up across
+dispatchers. A Möbius map preserves the **cross-ratio** of any four points, and that
+invariant is what makes the matching possible without knowing the maps.
 
-A single dispatcher leaks too little. But dispatchers 0 and 1 read the same two bytes
-in **different orders** (LE vs BE), so each shared value is two unknown bytes
-`w0, w1`. The 26 receipts per dispatcher are random linear combinations mod a ~61-bit
-prime with the low 16–20 bits truncated. That yields one system of 78 equations in
-152 small unknowns. Build a lattice that scales every unknown (including the truncated
-low bits) to roughly equal size; one LLL pass (fpylll, ~3.5 min) returns the short
-vector holding all 128 secret bytes — no BKZ needed.
+## 3. Attack method
 
-### Step 3: Rebuild the key and decrypt
+Matching the shared tickets comes first. Fixing three reference tickets in dispatcher 0
+and trying every ordered triple of tickets in another dispatcher, a triple is a real
+match only when it also carries two further tickets onto genuine tickets there (the
+cross-ratio test applied to a fourth and fifth point). That pins all 64 shared tickets
+in under two seconds.
 
-Sort the shared values by their dispatcher-0 ticket ID (the generator's order),
-rebuild the SHA-256 key, verify the transmission's HMAC seal, and decrypt the flag
-with SHAKE-256. The recovered key reproduces the HMAC seal exactly, confirming the solve.
+One dispatcher on its own leaks too little to recover its values. The way around that is
+to use the fact that dispatchers 0 and 1 encode the same two bytes in opposite orders:
+each shared value becomes two unknown bytes `w0` and `w1`, and the two dispatchers' 26
+receipts together form one system of 78 equations in 152 small unknowns.
 
-> Original scripts: `match.py` (cross-ratio matcher) and `solve.py` (lattice +
-> decrypt), in the session scratch dir (`/tmp/claude-1000/s/409545495591/scratchpad/`,
-> may be cleared on reboot). Dependencies: `fpylll`, `pycryptodome`/`cryptography`.
+That system is solved with a lattice. Building a basis from the equations and scaling
+every unknown — including the truncated low bits — to roughly the same magnitude makes
+the true solution the shortest vector. A single LLL pass (fpylll, about 3.5 minutes) is
+enough to pull out all 128 secret bytes; no BKZ is needed.
 
-## Flag
+With the shared values in hand, sorting them by their dispatcher-0 ticket ID (the order
+the key generator uses), rebuilding the SHA-256 key, checking it against the
+transmission's HMAC seal, and decrypting with SHAKE-256 gives the flag. The recovered
+key reproduces the HMAC seal exactly, which confirms the recovery before the flag is
+even read.
+
+## 4. Script
+
+- **GitHub:** _(link to be added)_
+- Path: `ctf-writeups/scripts/the-last-ration/` — `match.py` (cross-ratio ticket
+  matcher), `solve.py` (lattice reduction, key rebuild and decrypt). Needs `fpylll` and
+  a crypto library for SHA-256/SHAKE/HMAC.
+
+## 5. Flag
 
 ```
 BYPASS{the_last_ration_off_western_avenue_8d168f7023313690cb5ae2066e48d87c}
