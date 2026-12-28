@@ -1,2 +1,0 @@
-import sys,json,hashlib,zlib,os
-s=int(sys.argv[1]);D='DISPATCH-5A8F7C43DF5FAB6B4A1B5560EFD573BBFCB4A3488276062B'
