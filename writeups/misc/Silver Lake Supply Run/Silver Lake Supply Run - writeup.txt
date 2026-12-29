@@ -66,7 +66,7 @@ Layer 2 : stream = SHAKE256("WS" || seq_u32be || previous answers), inflate.
 pip install numpy ortools
 python3 "Silver Lake Supply Run.py" Silver_Lake_Supply_Run.txt
 Full script: separate file "Silver Lake Supply Run.py"
-Refer GitHub: <fill in link>
+Refer to GitHub.
 
 7. FLAG
 --------------------------------------------------------------------------------

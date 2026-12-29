@@ -5,7 +5,6 @@ CLOCKWORK REQUIEM - WRITEUP
 1. CHALLENGE INFO
 -------------------------------------------------------------------------------
 Name     : Clockwork Requiem
-Category : <fill in>
 Points   : 250
 Author   : jasuskixd
 Flavor   : A salvaged FEDRA terminal bears the remnants of a final
@@ -66,7 +65,7 @@ Goal  : recover the start cells. They hold CV|length|data|crc32.
 -------------------------------------------------------------------------------
 pip install numpy ortools   (gcc is also needed)
 python3 Clockwork_Requiem.py Clockwork_Requiem2.cvm
-Full script: refer GitHub -> <fill in repo link>
+Full script: refer to GitHub.
 
 7. FLAG
 -------------------------------------------------------------------------------

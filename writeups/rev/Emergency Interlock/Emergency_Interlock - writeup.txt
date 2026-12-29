@@ -1,0 +1,103 @@
+Emergency Interlock
+
+--------------------------------------------------------------------------------
+1. CHALLENGE INFO
+--------------------------------------------------------------------------------
+
+Name: Emergency Interlock
+Points: 100
+Author: jasuskixd
+Description: A VCD signal dump guards 21 sealed notes. Solving each note
+yields the key that unseals the next one, and the last note holds the flag.
+Files: Emergency_Interlock.vcd
+Flag Format: BYPASS_CTF{...}
+
+--------------------------------------------------------------------------------
+2. TL;DR
+--------------------------------------------------------------------------------
+
+I extracted a 180-hex-character token from the VCD and unsealed note 1.
+The final note decrypted using the known answer to stage 20.
+The complete chain was not independently verified by the supplied script.
+Flag: BYPASS_CTF{0n3_m0r3_h34r78347}
+
+--------------------------------------------------------------------------------
+3. UNDERSTANDING THE CHALLENGE
+--------------------------------------------------------------------------------
+
+The VCD file contains ten digital modules, each sampled on a rising or
+falling clock edge. Each word carries eight data bits plus one even-parity
+bit, and each module uses its own bit order and polarity, identified from
+three embedded training bytes. Decoding all modules gives the 180-hex-
+character native token that unlocks note 1.
+
+Each sealed note is base64 ciphertext accompanied by a SHA-256 digest.
+The plaintext is a JSON puzzle description. To unseal note n, the key is:
+
+  key = SHA-256(UTF-8(previous_answer) || salt)
+
+The salt is the hex string bfcc0e709d001a029210717338ca660e. The body is
+XORed with an HMAC-SHA256 keystream built from uint16be(n)
+and uint32be(counter), then zlib-inflated and checked against the digest.
+
+--------------------------------------------------------------------------------
+4. ANALYSIS
+--------------------------------------------------------------------------------
+
+The token extraction required identifying each module's conventions. I
+matched the three training bytes for every module to determine whether bits
+were sent LSB-first or MSB-first and whether a logic level meant 1 or 0.
+All ten modules used even parity.
+
+The notes then walk through varied puzzles: linear models, a labyrinth
+shortest path, Huffman and burst repair, a small VM, Mealy machines,
+discrete filters, cellular automata, polynomial algebra over F257 and
+F65537, noisy channels, a WAV dual-tone decoder, and affine bijections.
+
+Three details mattered most:
+- Stage 4's ROL opcode uses an immediate (b & 7), not a register value.
+- Stage 19 encodes 32 symbols as 624- or 702-sample tones and checks the
+  payload with a CRC32 carried in its final seven symbols.
+- Stage 20 reduces the chain to the single number 34039.
+
+The notes include SHA-256 digests that can be used to check decrypted
+plaintext. The supplied script does not verify every note or solve every
+stage, so it should not be treated as proof of the complete chain.
+
+--------------------------------------------------------------------------------
+5. THE ATTACK
+--------------------------------------------------------------------------------
+
+1. Parse the VCD file and recover each module's bit order, polarity, and
+   training bytes.
+2. Decode all ten modules and concatenate them into the native token.
+3. Unseal note 1 with key = SHA-256(token || salt), verify the digest, and
+   read the puzzle.
+4. Solve the note puzzles in order, using each answer to unseal the next.
+   The supplied script does not perform these puzzle solves.
+5. Use the known stage 20 answer, 34039, as the previous answer.
+6. Unseal note 21 with key = SHA-256("34039" || salt) to get the flag.
+
+--------------------------------------------------------------------------------
+6. SOLVE SCRIPT
+--------------------------------------------------------------------------------
+
+Run with Python 3 using only the standard library:
+
+  python3 Emergency_Interlock.py
+
+The supplied script extracts the token and prints the flag. It relies on
+hardcoded intermediate answers and substitutes them when decompression
+fails; it does not independently solve or verify the full chain.
+
+Refer to GitHub for the complete solve script.
+
+--------------------------------------------------------------------------------
+7. FLAG
+--------------------------------------------------------------------------------
+
+BYPASS_CTF{0n3_m0r3_h34r78347}
+
+What I learned: a rotate opcode may take an immediate operand rather than a
+register, and validating each stage against its embedded digest is the
+fastest way to catch a wrong assumption before the chain breaks.

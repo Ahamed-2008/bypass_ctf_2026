@@ -3,7 +3,7 @@ Pittsburgh Checkpoint - writeup
 ===============================================================================
 1. CHALLENGE INFO
 -------------------------------------------------------------------------------
-Name: Pittsburgh Checkpoint   Category: <fill in>   Points: 150
+Name: Pittsburgh Checkpoint   Points: 150
 Author: jasuskixd             Flag format: BYPASS_CTF{...}
 File: Pittsburgh_Checkpoint.cvm (522128 bytes)
 Flavor: Inside a deserted Pittsburgh checkpoint, an old FEDRA controller
@@ -61,7 +61,7 @@ L3: stream = SHAKE256("SE" || record number || previous answers)
 -------------------------------------------------------------------------------
 pip install numpy
 python3 solve.py Pittsburgh_Checkpoint.cvm
-Full script: solve.py (separate file), GitHub: <fill in>
+Full script: solve.py (separate file); refer to GitHub.
 
 7. FLAG
 -------------------------------------------------------------------------------

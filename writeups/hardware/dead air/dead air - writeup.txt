@@ -3,7 +3,7 @@ DEAD AIR - WRITEUP
 ================================================================================
 1. CHALLENGE INFO
 ---
-Name: dead air   Category: <fill in>   Points: 150   Author: Jack Sparrow
+Name: dead air   Points: 150   Author: Jack Sparrow
 Files: handout1.zip -> handout/capture.vcd   Flag format: BYPASS_CTF{...}
 Flavor:
   A dead drop radio was left recording on a rooftop antenna for one night. What
@@ -57,7 +57,7 @@ Dead end: 8/16-bit LFSRs and 16-bit LCGs (high byte) on the plain XOR: no match.
 ---
 pip install: nothing needed (Python 3 standard library only)
 Run: python3 "dead air.py" capture.vcd
-Script is a separate file, "dead air.py". Refer GitHub: <fill in repo link>
+Script is a separate file, "dead air.py". Refer to GitHub.
 
 7. FLAG
 ---

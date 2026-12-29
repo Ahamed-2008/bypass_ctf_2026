@@ -4,7 +4,7 @@ WLF ROLL CALL - WRITEUP
 
 1. CHALLENGE INFO
 --------------------------------------------------------------------------------
-Name: WLF Roll Call     Category: <fill in>     Points: 150
+Name: WLF Roll Call     Points: 150
 Author: jasuskixd       Flag format: BYPASS_CTF{...}
 Files: WLF_Roll_Call.csv (373,089 bytes, 45 data rows)
 Flavor: The remains of a WLF settlement contain a fragmented roll call
@@ -56,7 +56,7 @@ Plaintext = ciphertext XOR stream (then zlib inflate, except layer 1).
 --------------------------------------------------------------------------------
 pip install z3-solver ortools numpy scipy
 python3 solve.py WLF_Roll_Call.csv          (add --fast for the shortcut)
-Full script: solve.py, refer GitHub: <fill in link>
+Full script: solve.py; refer to GitHub.
 
 7. FLAG
 --------------------------------------------------------------------------------

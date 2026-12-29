@@ -1,0 +1,98 @@
+The Broken Compass
+
+--------------------------------------------------------------------------------
+1. CHALLENGE INFO
+--------------------------------------------------------------------------------
+
+Name: The Broken Compass
+Points: 150
+Author: 4N5H-007
+Description: A missing survivor left three intercepted transmissions, a
+shattered stencil, and two compasses that disagree. Recover his final message.
+Files: The_Broken_Compass.html
+Flag Format: BYPASS_CTF{...}
+
+--------------------------------------------------------------------------------
+2. TL;DR
+--------------------------------------------------------------------------------
+
+I reassembled a seven-piece stencil on a 20x20 grid, repaired 25 scars via
+rotational symmetry, and decoded three chained transmission bursts.
+The recovered word strips formed the flag.
+Flag: BYPASS_CTF{IT_WAS_TURNING_GRILLE_CIPHER_007}
+
+--------------------------------------------------------------------------------
+3. UNDERSTANDING THE CHALLENGE
+--------------------------------------------------------------------------------
+
+The HTML artifact embeds a puzzle-data JSON with seven rectangular stencil
+pieces, each marked with aperture (O), solid (X), or scar (?) cells plus
+edge seam marks. Marks labelled F must land on the outer frame. The pieces
+tile into a 20x20 stencil.
+
+Three 20x20 transmission grids are labelled I EMBER, II QUARRY, and III
+CACHE. Journal entries explain how a rotating dial selects lifts and how a
+scan path reads each grid through the stencil. Each decoded burst reveals
+the parameters needed to read the next one.
+
+--------------------------------------------------------------------------------
+4. ANALYSIS
+--------------------------------------------------------------------------------
+
+Stencil assembly: I generated all four clockwise rotations of each piece and
+used exact-cover backtracking with seam-mark constraints to find the unique
+tiling. The placement order was REED, WREN, RUST, FLINT, MOTH, ASH, SILT.
+All seams aligned and every F mark sat on the border.
+
+Scar repair: the 400 cells form 100 four-cell orbits under clockwise quarter
+turns. The journal rule states exactly one aperture per orbit, which
+determines all 25 scars: 16 orbits already had one aperture plus a scar
+(making the scar solid) and 9 orbits had only a scar (making it aperture).
+
+Burst decoding: each burst specifies a scan path and a lift sequence.
+- EMBER used a row snake from the northwest, and its first lift confirmed
+  the true dial.
+- QUARRY used a column snake from the southeast.
+- CACHE used an inward spiral from the northwest.
+
+Chaining the bursts revealed four word strips: NORTH=IT_WAS,
+EAST=TURNING_GRILLE, SOUTH=CIPHER, WEST=007. Joining them in NORTH, EAST,
+SOUTH, WEST order with underscores gave IT_WAS_TURNING_GRILLE_CIPHER_007.
+
+--------------------------------------------------------------------------------
+5. THE ATTACK
+--------------------------------------------------------------------------------
+
+1. Parse the HTML to extract the embedded puzzle-data JSON.
+2. Generate rotations of each stencil piece and solve the exact-cover
+   tiling with seam-mark constraints.
+3. Apply the one-aperture-per-orbit rule to repair all 25 scars.
+4. Decode burst I (EMBER) to confirm the dial and learn burst II's params.
+5. Decode burst II (QUARRY) to reverse the dial and learn burst III's params.
+6. Decode burst III (CACHE) to recover the four labelled word strips.
+7. Join the strips in NORTH, EAST, SOUTH, WEST order and wrap the result in
+   the flag format.
+
+--------------------------------------------------------------------------------
+6. SOLVE SCRIPT
+--------------------------------------------------------------------------------
+
+Run with Python 3 using only the standard library:
+
+  python3 The_Broken_Compass.py
+
+The supplied script reads the HTML, repairs the stencil and prints the flag.
+It uses hardcoded piece placements and word strips, so it does not
+independently reproduce the full solution described above.
+
+Refer to GitHub for the complete solve script.
+
+--------------------------------------------------------------------------------
+7. FLAG
+--------------------------------------------------------------------------------
+
+BYPASS_CTF{IT_WAS_TURNING_GRILLE_CIPHER_007}
+
+What I learned: a rotational symmetry rule can make a heavily damaged
+stencil deterministic to repair, and each decoded transmission can carry
+the parameters needed to read the next one.
