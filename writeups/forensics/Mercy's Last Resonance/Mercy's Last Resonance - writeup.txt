@@ -1,0 +1,316 @@
+============================================================
+Mercy's Last Resonance
+============================================================
+
+1. CHALLENGE INFO
+------------------------------------------------------------
+
+Name: Mercy's Last Resonance
+Files: Mercys_Last_Resonance(2).wav (21,206,522 bytes)
+
+2. TL;DR
+------------------------------------------------------------
+
+The WAV held a multi-layer audio puzzle. I decoded chirp pages with
+Reed-Solomon repair over F_257, recovered 24 banks of MIMO source signals,
+solved a 24-bank route and an audit from the archive JSON, then used LLL
+on a 56-entry subset sum to open the final HMAC-SHA256 envelope.
+
+3. UNDERSTANDING THE CHALLENGE
+------------------------------------------------------------
+
+I got a single WAV file, Mercys_Last_Resonance(2).wav. It is 21,206,522
+bytes of stereo 16-bit PCM at 24 kHz, which comes out to 5,301,360 frames
+and about 3:41 of audio. The RIFF layout already looked unusual: a normal
+fmt chunk at 0x0c, a custom MRCY chunk at 0x24 with 1029 bytes of JSON,
+and the data chunk at 0x432 with 21,205,440 bytes of samples.
+
+The MRCY JSON turned out to be the parameter sheet for the first hidden
+layer. It describes 980 pages, each with 35 symbols, and each symbol is 96
+frames. A page has a pilot at symbol 256, two page-index symbols, and 32
+observations. The page index is low + 257*high. Each symbol is a linear
+chirp with phase step:
+
+phi[n+1] - phi[n] = 2*pi*(700 + 320*a + 250*b*n/96)/24000
+
+and symbol = 17*a + b, with a in 0..15, b in 0..16, and symbol <= 256.
+The initial phase is unknown, and the quadrature wiring can flip a whole
+page. The 32 observations are evaluations of a degree <= 23 polynomial
+over F_257 at x = 1..32, with up to four altered values per page. The
+repaired coefficients are meant to be joined in page index order, cut to
+23,514 bytes, and zlib-decompressed. The first layer ends at frame
+3,292,800, which is exactly 980 * 35 * 96.
+
+The second layer is in the remaining 2,008,560 frames. The inflated JSON
+describes 240 receiver passes: 24 banks with 10 receivers and 8 sources
+per bank, 8,369 frames per pass. A pass has a lag of 0..31 frames, an
+11-frame sync, two address frames, 120 calibration frames, and an
+8,192-frame observation. Wiring can swap the I/Q axes and invert either
+one. Calibration uses an impulse of (2500, 0) over tap lags 0..2 and three
+replicas per source, with at most one replica damaged. Observations follow
+Y_r[n] = sum_{t=0..2} sum_{s=0..7} M_t[r,s] S_s[n-t], where source samples
+are Gaussian integers and at least eight receivers are live per frame.
+
+The archive also has the sweep model, the intersection register, the
+route constraints, a sealed audit, and the envelope format. So the job
+was not only to decode audio. I had to keep following the JSON through
+each layer until the final envelope produced the flag.
+
+4. ANALYSIS
+------------------------------------------------------------
+
+Stage 1 - Reading the RIFF and MRCY data
+----------------------------------------
+
+I started with the container instead of the waveform. The file utility
+reported RIFF/WAVE, Microsoft PCM, 16-bit, stereo, 24000 Hz. The SHA-256
+of the WAV was:
+
+9609ea79082ce8c4e75443c161e1cf96f70bc3f41da116a0116cedd16ce7f621
+
+The MD5 was 90fad62d4fb27b308e3e627ba1848c40. Python's wave module does
+not make extra RIFF chunks convenient to read, so I walked the chunks with
+a short script and pulled out MRCY directly. I used the values from that
+JSON rather than guessing frame counts. The first split was especially
+clean: 980 * 35 * 96 equals 3,292,800, exactly the capture offset declared
+in the register. That made the chirp page layout easy to trust.
+
+Stage 2 - Decoding the chirp pages and repairing them
+-----------------------------------------------------
+
+I treated each 96-frame symbol as z[n] = L[n] + i*R[n]. The unknown start
+phase cancels if I take adjacent phase differences: unwrap angle(z),
+multiply the differences by 24000/(2*pi), and fit the first 95 frequency
+samples to a line. The intercept gives 700 + 320*a and the slope gives
+250*b/96, so a and b can be rounded off and the symbol is 17*a + b.
+
+Quadrature inversion was the first trap. I decoded the pilot in the normal
+orientation; if it was not 256, I conjugated the page and checked that the
+pilot became 256. Exactly 480 pages needed that correction. Once all pages
+were decoded, low + 257*high gave a permutation of 0..979, so the physical
+page order was not the logical order.
+
+The 32 observations are more than the 24 coefficients, and that extra
+redundancy is what makes the four-error repair possible. Over F_257 I
+computed Lagrange weights for x = 1..32, built the syndromes, ran
+Berlekamp-Massey to find the error locator, and solved a small Vandermonde
+system for the error values. After correction I checked that all 32
+syndromes were zero and that the interpolated degree <= 23 polynomial
+reproduced all 32 points. The error distribution was 238 pages with one
+error, 247 with two, 240 with three, and 255 with four.
+
+All repaired coefficients were in 0..255, so I wrote them as bytes. That
+gave 980 * 24 = 23,520 bytes, trimmed to 23,514 and inflated with zlib.
+Out came a 39,314-byte JSON archive whose station was "Firefly medical
+acoustics / SLC" and record was "MERCY / interchange archive 24". This
+was the instruction sheet for the next layer.
+
+The archive also defines the envelope format used later: compact ASCII
+JSON, key = SHA-256(serialized material), and keystream blocks of
+HMAC-SHA256(key, i) with a 4-byte big-endian counter starting at 0. The
+plaintext is ciphertext XOR keystream, and every envelope stores the
+plaintext SHA-256. That meant I could verify each decryption before using
+the result.
+
+Stage 3 - Reversing the 240 receiver passes
+-------------------------------------------
+
+The tail had 2,008,560 frames, exactly 240 * 8,369, matching 24 banks
+times 10 receivers. For each pass I tried the 8 possible wiring transforms
+and 32 lags against the 11-frame sync. The two address frames then decoded
+as (1000+73*b, -700-41*r) and (-1200-13*r, 400+31*b). All 240 (bank,
+receiver) pairs appeared exactly once, and the leading and trailing zero
+padding was where it belonged.
+
+Calibration was 8 sources * 3 replicas * 5 frames * 2 coordinates. I took
+the majority of the three replicas for each source, frame, and coordinate,
+which removed the one damaged replica allowed per source/receiver. The
+last two frames of each calibration were zero and the first three were
+multiples of 2500; dividing by 2500 gave the exact channel taps. Across
+the 19,200 coordinate groups this ignored 1,920 damaged minority values.
+The recovered taps had real parts in -2..2 and imaginary parts in -1..1.
+
+For deconvolution I masked the erased IQ value (32767, 32767) per receiver
+and frame. At each n I subtracted the M1 and M2 contributions from the
+previous two source samples, then solved the live receiver equations for
+the eight current samples. Since at least eight receivers are live per
+frame, there are enough equations for the eight unknowns. Every rounded
+sample matched the real solution to better than 1e-4, and all live
+residuals were below 1e-6. The recovered source samples were exact
+Gaussian integers for all 8 sources in all 24 banks.
+
+Stage 4 - Fitting the sweep model
+---------------------------------
+
+With the source signals recovered, I computed f[n] = angle(S[n+1] *
+conj(S[n])) * 24000/(2*pi) only where both samples were non-zero. The
+sweep has zero-amplitude gaps, and the phase restarts after each gap, so
+adjacent live pairs are the only safe place to measure frequency. The
+model uses x = n/8192, u = x + clock*x*(1-x)/16, and f(u) = P(u) /
+(1 + rho*u/4). The clock is shared by the bank and ranges from -3 to 3.
+
+Multiplying f by (1 + rho*u/4) makes the fit linear in P. For each bank I
+tried every allowed clock and rho, fitted the 8 sources, rounded the
+coefficients to the lattice [1, 16, 256, 4096], and kept the candidate
+with the smallest MSE. The RMS errors were between 2.6 and 3.8 Hz over
+all banks. Banks 0-7 (Q, degree 2, rho 0) had clocks
+0,+2,-1,-3,+1,-3,0,-1. Banks 8-15 (C, degree 3, rho 0) had clocks
+-2,+2,+3,+2,-1,+2,-2,+3. Banks 16-23 (R, degree 3) had clocks
++3,-3,+1,-1,+3,-1,-3,+1 with rho quarters 2,2,2,2,3,2,2,1. Those
+coefficient vectors fed the intersection stage.
+
+Stage 5 - Building the edges and finding the route
+---------------------------------------------------
+
+The intersection register says two numerator vectors share an edge when
+their difference, up to sign, equals g * product(16*u - r) for integer
+roots r. Q banks use roots in [1,4] and [12,15] with g in 3..9; C/R banks
+use [1,4], [5,11], and [12,15] with g in 1..3. I expanded those products,
+compared them with all pairwise differences in every bank, and got four
+matching pairs per bank. The pairs covered all eight polynomials in every
+bank, so the matching was clean.
+
+For each pair, source = first_root - 1, destination = last_root - 12, and
+tag = g - 3 for Q or middle_root - 5 for C/R. The area value is 12 times
+the sum of absolute definite integrals of D(x) = g*product(x - r) between
+consecutive roots. I used Fraction so the result stayed exact. An edge
+record is the array [bank, mode, rho_quarters, smaller vector, larger
+vector, source, destination, tag, g, area_ticks].
+
+The route uses one edge per bank, matches destination to the next source,
+starts at source 2 in bank 0, and ends at destination 1 in bank 23. It has
+to satisfy both:
+sum(area_ticks) mod 65521 = 18769
+sum((b+1)*(area_ticks + 19*tag + 7*g + 11*source + 13*destination))
+    mod 65519 = 31463
+
+Brute force over 24 banks with four edges each is too large, so I split
+after bank 11 and did meet-in-the-middle. The first half stored (node,
+area_sum, weighted_sum), and the second half matched those keys. Exactly
+one route survived. The edge indices by bank were
+(3,2,0,1,2,0,3,1,0,1,0,2,3,2,0,1,1,3,1,0,3,3,3,2). I serialized those
+24 records as compact JSON, hashed them, and used the digest to decrypt
+sealed_audit. The audit plaintext hash matched
+f169778fc446cb6a0afe4dca416fe79f2cbda036ba044d6dc52847eaec2d8007 and
+contained 113 rows.
+
+Stage 6 - Solving the cross-bank audit
+--------------------------------------
+
+Each audit row gives a left bank, right bank, two integer points, a modulus
+from {5,7,11,13,17}, an operation, an observed residue, and a weight. For
+P(u) = sum c_k*u^k of degree d, the projection at x is
+sum c_k*x^k*16^(d-k) mod m. The row combines the left and right projections
+with sum, difference, product, or sum_twice and compares the result with
+the observed residue. A disagreement costs the row weight; a match costs
+zero.
+
+There are eight equations per bank and 24 banks, but every row only
+connects banks one or two apart. That means a DP only needs to remember
+the last two bank choices. The best cost was 48, matching the archive's
+declared minimum. The lexicographically smallest optimal sequence was
+(6,7,1,5,4,5,2,4,7,6,3,6,7,0,7,3,4,0,1,0,1,1,0,7).
+
+For each bank I paired the chosen vector with its authenticated
+intersection partner and kept the bank metadata. That gave a 24-entry
+terminal material of 1,563 bytes with SHA-256
+9da266c7c4161c1dd1d63c8d57c1f1f14598d04a871f0b93eddc4c24e10633f0.
+The digest was the key for sealed_polarity_ledger. The ledger decrypted to
+1,166 bytes, and its SHA-256 matched the declared
+4991766f21839767dc3f7f592b8e8843f1768a59778440513f51e7fd5d0aee59.
+
+Stage 7 - Polarity ledger and the final envelope
+------------------------------------------------
+
+The polarity ledger takes the three lexicographically smallest edge
+records from banks 0-7 and the two smallest from banks 8-23, giving 56
+entries. For each entry I hashed its compact JSON with SHA-256 and used
+the first 24 bytes as an unsigned big-endian weight w_e. The bits b_e in
+{0,1} had to satisfy this exact sum:
+
+69752255953940420707029292134640983032037590546727247913773
+
+That is a low-density subset sum, so I built a Kannan embedding lattice:
+2 on the diagonal, the weights in the last column, a row of ones, and
+-target in the corner. I ran LLL and looked for a short row with last
+coordinate 0 and first 56 coordinates in {1,3}; those map back to bits via
+(z-1)/2. The run gave this bit vector with 27 set bits:
+11010110001111100011010011001010111010000010001010001011
+The exact weighted sum then matched the target.
+
+Finally, for every entry with bit 1 I swapped its two coefficient vectors,
+serialized the 56 records as compact JSON, and hashed them for the final
+envelope key. The material was 3,606 bytes with SHA-256
+ca3b7250e9205613e857202737a6471d1513aa766dafa064c56a62ebc806faa5.
+Decrypting final_envelope gave 51 bytes whose SHA-256 matched
+6f59be620a25ce6648410557097a06d1c402785a7826034feb74a1e996e432e5.
+That plaintext was the flag.
+
+5. THE ATTACK
+------------------------------------------------------------
+
+1. Run file and sha256sum on Mercys_Last_Resonance(2).wav; confirm
+   RIFF/WAVE PCM, 16-bit, stereo, 24000 Hz, and record the hash.
+2. Walk the RIFF chunks in Python and locate fmt at 0x0c, MRCY at 0x24
+   with 1029 bytes, and data at 0x432.
+3. Read MRCY JSON: 980 pages, 35 symbols per page, 96 frames per symbol,
+   32 observations, degree <= 23 over F_257, <= 4 errors, compressed size
+   23514, capture offset 3292800.
+4. Decode the first 3,292,800 frames as complex chirps and use pilot 256
+   to conjugate the 480 inverted pages.
+5. Reorder pages by low + 257*high, then repair each page with
+   Berlekamp-Massey and an error-value solve; check zero syndromes.
+6. Verify error counts 238/247/240/255, emit 24 bytes per page, trim
+   23,520 bytes to 23,514, and zlib-inflate to the 39,314-byte archive.
+7. Split the remaining 2,008,560 frames into 240 blocks of 8,369; try 8
+   wirings and 32 lags per block against the 11-frame sync, then decode the
+   two address frames into (bank, receiver).
+8. Take the majority of the three calibration replicas for all 8 sources
+   and 5 frames; check the zero frames and divide by 2500 to get the taps.
+9. For each frame, mask erased IQ (32767, 32767), subtract past M1/M2
+   contributions, solve the live rows of M0, and verify integer recovery
+   for all 24 banks.
+10. Compute adjacent-sample frequencies on live samples, fit the sweep
+    model over clock and rho, round to [1,16,256,4096], and keep the best
+    RMS fit.
+11. Compare pairwise differences of the eight vectors per bank against
+    g*product(16*u-r); derive 4 edges per bank with exact Fraction areas.
+12. Solve the route with meet-in-the-middle using start 2, finish 1, and
+    both checksums; record the unique 24 edge indices.
+13. Serialize the route records as compact JSON, hash them, decrypt
+    sealed_audit, and check its SHA-256 and 113 rows.
+14. Run DP over the 8 choices per bank, keeping the last two choices;
+    confirm minimum weighted disagreement 48 and the printed sequence.
+15. Build the terminal material with each chosen vector and its partner,
+    hash it, decrypt sealed_polarity_ledger, and verify 1,166 bytes.
+16. Select 56 ledger records, compute weights from the first 24 bytes of
+    their SHA-256 hashes, and read the checksum target.
+17. Build the Kannan subset-sum lattice, run LLL, extract the 56 bits by
+    looking for rows ending in 0 with entries 1 or 3, and verify the sum.
+18. Swap the coefficient vectors for bit-1 records, serialize the 3,606-
+    byte final material, decrypt final_envelope, and verify the 51-byte
+    plaintext SHA-256.
+19. Reproduce the result and confirm the printed flag:
+
+    python3 "Mercy's Last Resonance.py" "Mercys_Last_Resonance(2).wav"
+
+    [+] FLAG: BYPASS_CTF{7h3_r3pl4y_4w4k35_wh47_7h3_w0rld_f0r907}
+
+6. SOLVE SCRIPT
+------------------------------------------------------------
+
+Refer to GitHub for the complete solve script.
+
+Dependencies:
+pip install numpy fpylll
+
+Run:
+python3 "Mercy's Last Resonance.py" "Mercys_Last_Resonance(2).wav"
+
+7. FLAG
+------------------------------------------------------------
+
+BYPASS_CTF{7h3_r3pl4y_4w4k35_wh47_7h3_w0rld_f0r907}
+
+The thing I will remember from this one is that every layer had its own
+exact check, so I never had to guess whether a decode was right.
