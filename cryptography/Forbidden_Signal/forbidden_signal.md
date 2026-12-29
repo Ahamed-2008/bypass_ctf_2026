@@ -1,19 +1,29 @@
 ---
-title: "AES-GCM Nonce Reuse Forgery"
+title: "Forbidden Signal"
 ctf: "BYPASS CTF 2026-27"
 date: 2026-12-27
 category: crypto
 difficulty: medium
-points: 250
+points: 150
 flag_format: "BYPASS_CTF{...}"
 author: "epitaxy"
 ---
 
-# AES-GCM Nonce Reuse Forgery
+# Forbidden Signal
 
 ## 1. Problem
 
-**AES-GCM Nonce Reuse Forgery**
+**Forbidden Signal** (single file: `transmissions.json`)
+
+> *The checkpoint's radio authenticator signs every patrol log with AES-GCM so nobody can fake an "all clear". Whoever built it was in a hurry: every transmission from this post uses the exact same nonce.*
+>
+> *You intercepted two signed patrol logs sent under that nonce. You do not have the key, and you are not going to get it. You do not need it.*
+>
+> *Forge a valid authentication tag for the transmission in target_aad / target_ct (given in the handout), the one the checkpoint has not seen yet but will accept the moment a correct tag arrives.*
+>
+> *Flag format: BYPASS_CTF{<the forged tag, lowercase hex, no spaces>}*
+
+The file was replaced once during the event. This writeup uses the final version.
 
 ## 2. Logic — how to find the weakness
 
@@ -22,8 +32,8 @@ with a nonce, a ciphertext and a 16-byte tag — and a target message that needs
 tag. The authenticator signs everything with AES-GCM, and the goal is a forged tag for
 the target.
 
-The first thing to check with any GCM challenge is the nonce, and here both messages
-carry the same one. That is the entire bug. AES-GCM only stays secure while a nonce is
+The prompt gives the bug away: *"every transmission from this post uses the exact same nonce"*, and the
+name points to the attack that exploits it. The file confirms it, with one nonce for both messages. That is the entire bug. AES-GCM only stays secure while a nonce is
 never repeated under the same key; once it repeats, the construction falls apart in a
 known way (Joux's "forbidden attack"). So the block cipher itself is not the target —
 the single reused nonce is.

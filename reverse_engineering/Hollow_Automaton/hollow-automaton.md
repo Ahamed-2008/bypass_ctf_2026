@@ -4,7 +4,7 @@ ctf: "BYPASS CTF 2026-27"
 date: 2026-12-28
 category: reverse
 difficulty: TBD
-points: TBD
+points: 200
 flag_format: "BYPASS_CTF{...}"
 author: "jasuskixd"
 ---
@@ -93,6 +93,30 @@ Many puzzles include deliberately false data and state how many entries are wron
 The result self-verifies: a wrong answer gives a wrong keystream, and the next layer fails to decompress. Reaching layer 55 means both answers in every earlier layer were exactly right.
 
 ## 4. Script
+
+The heart of stage 1 is undoing one instruction at a time. In this simplified excerpt of
+`recover_dispatch.py`, `program` is the
+decoded instruction list, `order` the recovered opcode numbers, and `perm` and `mask` the memory export:
+
+```python
+def undo(s, op, a, b):
+    if   op == "XOR":    s[a] ^= b
+    elif op == "ADD":    s[a] = (s[a] - b) & 255
+    elif op == "ROL":    s[a] = (s[a] >> b % 8 | s[a] << 8 - b % 8) & 255
+    elif op == "SWAP":   s[a], s[b] = s[b], s[a]
+    elif op == "MIX":    s[a] = (s[a] - s[b]) & 255
+    elif op == "MUL":    s[a] = s[a] * pow(2 * b + 1, -1, 256) & 255
+    elif op == "XORMIX": s[a] ^= s[b]
+
+memory = [0] * 80
+for j, value in enumerate(final_export):            # TERM: undo the export first
+    memory[perm[j]] = value ^ mask[j]
+for op, a, b in reversed(program):                  # then all 6,500 instructions, last one first
+    undo(memory, order[op], a, b)
+
+length = memory[2]
+print(bytes(memory[3:3 + length]).decode())         # DISPATCH-152035707A66...
+```
 
 The full solve is Python 3 with `numpy`, `sympy`, `networkx` and `ortools`, plus one small C++ helper. It reproduces the flag from the raw file:
 

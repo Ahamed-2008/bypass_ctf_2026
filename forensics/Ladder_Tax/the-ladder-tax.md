@@ -85,9 +85,29 @@ The SHA-256 of the route, written as compact JSON, keys an HMAC-SHA256 stream. T
 
 **Step 5 — Break the last lock.** The plaintext is one more puzzle, not the flag. It is a hidden number problem: 6 unknowns mod `2^61-1`, 36 samples with the low 37 bits cut off, and 2 false samples. The multipliers come from hashing `[i,[row,column,ladder],j]` for the first 36 route cells after the origin.
 
+Written out, sample `i` says that `t_i0·z0 + ... + t_i5·z5 mod p` equals `q_i·2^37` plus an unknown
+part below `2^37`. The left side always lies in a lattice, and the known part `q_i·2^37` is a point very
+near it. Finding the closest lattice point gives back the lost bits.
+
 Pick 20 random samples, reduce the lattice with LLL and round with Babai. If the subset avoids both false samples, the answer falls out. The second subset worked and matched 34 of 36 samples, exactly as expected with two outliers. That vector decrypts the flag, and its SHA-256 matches too.
 
 ## 4. Script
+
+The same envelope is used three times: hash the last answer, build an HMAC-SHA256 stream, XOR, and check
+the stored SHA-256. This is step 4, opening the text with the route:
+
+```python
+import hashlib, hmac, json
+
+sealed = json.load(open("work/j.json"))["sealed"]
+route = open("work/path.json", "rb").read()             # [[0,0,0],[1,0,0],...] with no spaces
+key = hashlib.sha256(route).digest()
+ct = bytes.fromhex(sealed["ciphertext"])
+stream = b"".join(hmac.digest(key, i.to_bytes(4, "big"), "sha256") for i in range(len(ct) // 32 + 1))
+plain = bytes(a ^ b for a, b in zip(ct, stream))
+assert hashlib.sha256(plain).hexdigest() == sealed["sha256"]
+print(plain.decode())
+```
 
 The solve is split into one script per stage.
 

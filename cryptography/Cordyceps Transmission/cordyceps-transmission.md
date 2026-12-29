@@ -4,9 +4,9 @@ ctf: "BYPASS CTF 2026-27"
 date: 2026-12-28
 category: crypto
 difficulty: insane
-points: TBD
+points: 150
 flag_format: "BYPASS_CTF{...}"
-author: "devjr"
+author: "jasuskixd"
 ---
 
 # Cordyceps Transmission
@@ -23,7 +23,7 @@ The `.dat` is not one cipher but a **stack of three nested layers**, each wrappe
 
 - *"damaged symbols and incomplete records"* — the outer layer is a set of **error-correcting records**, and almost every stage below it carries a fixed, counted number of **deliberately corrupted rows**. The task is never "parse the data"; it is "decode the data while rejecting the lies."
 - *"The sender anticipated some of these failures and built protective measures."* — the protective measures are the codes themselves plus the published hashes: every layer is **self-verifying**, so a wrong guess simply fails to inflate or fails its checksum.
-- *"The last note was protected by the results of the earlier experiments."* — the innermost layer is a **key chain**. Each page is encrypted with a key derived from the previous answer, so the pages must be solved strictly in order.
+- *"a Firefly dispatch that never reached its destination"* — the dispatch is the password to the innermost layer, which is a **key chain**. Each page is encrypted with a key derived from the previous answer, so the pages must be solved strictly in order.
 
 The three layers and their rules:
 
@@ -128,6 +128,51 @@ Every layer self-verifies against the next SHA-256 or CRC32, so there is no gues
 > One internal check did not reconcile: in **folio 6** the Textile Codec's whole-archive hash did not match the block ordering used here, though every per-block CRC and the chain key both verified — so the recovered answer was canonical-correct and the flag is unaffected.
 
 ## 4. Script
+
+This is stage 2 plus the function that opens each folio. It reads `layer1.bin`, the inner archive that
+`d.py` writes in stage 1. In place of Berlekamp–Welch it tries random sets of eight points, which is
+shorter and just as reliable here:
+
+```python
+import base64, hashlib, json, random, sys, zlib
+
+archive = json.load(open(sys.argv[1]))                  # layer1.bin, written by d.py
+rules = archive["configuration"]
+
+def fit(points):
+    """the degree-7 polynomial over F257 that all but five points agree on"""
+    while True:
+        rows = [[pow(x, k, 257) for k in range(8)] + [y] for x, y in random.sample(points, 8)]
+        for i in range(8):
+            j = next(j for j in range(i, 8) if rows[j][i])
+            rows[i], rows[j] = rows[j], rows[i]
+            inv = pow(rows[i][i], -1, 257)
+            rows[i] = [v * inv % 257 for v in rows[i]]
+            for j in range(8):
+                if j != i:
+                    f = rows[j][i]
+                    rows[j] = [(v - f * w) % 257 for v, w in zip(rows[j], rows[i])]
+        c = [r[-1] for r in rows]
+        if sum(sum(k * pow(x, i, 257) for i, k in enumerate(c)) % 257 == y for x, y in points) == len(points) - 5:
+            return bytes(c)
+
+dispatch = b"".join(fit([p for p in block if p[1] is not None]) for block in archive["blocks"])[:rules["dispatch_bytes"]]
+assert zlib.crc32(dispatch) == rules["dispatch_crc"]
+print(dispatch.decode())
+
+def open_folio(n, previous):
+    """previous = the dispatch for folio 1, then both answers of folio n-1 joined by a newline"""
+    ct = base64.b64decode(archive["archive"][n - 1])
+    stream = hashlib.shake_256(b"SC" + n.to_bytes(4, "big") + previous).digest(len(ct))
+    return zlib.decompress(bytes(a ^ b for a, b in zip(ct, stream)))
+
+print([c["record"] for c in json.loads(open_folio(1, dispatch))["cryptograms"]])
+```
+
+```text
+DISPATCH-A836A0D8EB07744711BE21F4D29E8EC2E191732CFEA89A7B
+['Projective Alphabet', 'Interaction Ghost']
+```
 
 The solve is Python 3. Most of it is standard library only (`hashlib`, `hmac`, `zlib`, `struct`, `itertools`); two sub-puzzles pull in extras — `numpy` (folios 1 and 9) and OR-Tools CP-SAT (folio 4's projection grid).
 

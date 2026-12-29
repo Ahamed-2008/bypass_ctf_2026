@@ -15,7 +15,15 @@ author: "4N5H-007"
 
 **Greyhaven: The Last Evacuation** (one ZIP: `Greyhaven_The_Last_Evacuation.zip`)
 
+> *The quarantine zone of Greyhaven fell silent on September 17, 2034.*
+>
 > *In the final hours before its collapse, an evacuation register was transmitted through the last operational relay. When the survivors returned, the original records were missing, and the recovered copies contradicted one another.*
+>
+> *Thirteen collections of digital evidence remain scattered across abandoned systems. Reconstruct the events, distinguish authentic records from misleading artifacts, and uncover what really survived the evacuation.*
+>
+> *Not everything that survived can be trusted.*
+>
+> *Answer the four investigation questions provided in the README to reconstruct the flag.*
 
 The ZIP contains thirteen evidence collections. The README asks for four identifiers from the same successfully closed case: the export run, relay acknowledgement, archive key, and closure ID.
 
@@ -64,6 +72,33 @@ Look up that key and revision in the backup catalogue. The latest verified snaps
 **Integrity check.** The handout's `SHA256SUMS.txt` matched the evidence files. Its entry for `README.md` differed from the supplied README. The committed document and sealed ZIP member each passed their separate digest checks.
 
 ## 4. Script
+
+As an example, this is the fragment step from stage 3. It tries the eight combinations and prints the one
+that matches the committed hash:
+
+```python
+import csv, hashlib, io, itertools, json, sys, zipfile
+
+case = zipfile.ZipFile(sys.argv[1])
+files = {n.rsplit("/", 1)[-1]: n for n in case.namelist()}
+read = lambda name: case.read(files[name])
+committed = "6771f4868c4a084a32f1abaf94e0f71dcc223d04d4d80965c5f69f951312ab37"      # from TX-144084BA9D
+
+candidates = {}
+for row in csv.DictReader(io.StringIO(read("recovery_catalog.csv").decode())):
+    if (row["bundle_id"], row["revision"]) == ("BND-FD06446135", "10"):
+        candidates.setdefault(int(row["fragment_index"]), []).append(row["filename"])
+for names in itertools.product(*(candidates[i] for i in sorted(candidates))):
+    document = b"".join(map(read, names))
+    if hashlib.sha256(document).hexdigest() == committed:
+        print(names, json.loads(document)["archive_key"])
+```
+
+```text
+('frag-14EABD5BEAAA.bin', 'frag-EDC046C04813.bin', 'frag-75D4545E8059.bin') AK-6D62D1450D
+```
+
+The full solver follows all thirteen collections and prints the flag:
 
 **GitHub:** https://github.com/Ahamed-2008/bypass_ctf_2026/tree/main/scripts/greyhaven-the-last-evacuation-scripts
 

@@ -89,6 +89,46 @@ Feeding the stage-18 answers into record 19 decrypts straight to the flag.
 
 ## 4. Script
 
+This is layer 1 in full: it removes the echoes, reads the token and writes the inner WAV
+(`python3 deecho.py Seattle_Subway_Echo.wav`). It uses exact fractions, so there is no rounding:
+
+```python
+import hashlib, hmac, json, struct, sys, zlib
+from fractions import Fraction as F
+
+wav, chunks, pos = open(sys.argv[1], "rb").read(), {}, 12
+while pos + 8 <= len(wav):
+    size = struct.unpack("<I", wav[pos + 4:pos + 8])[0]
+    chunks[wav[pos:pos + 4]] = wav[pos + 8:pos + 8 + size]
+    pos += 8 + size + size % 2
+rules = json.loads(chunks[b"bCFG"].rstrip(b"\0"))
+heard = list(struct.iter_unpack("<hh", chunks[b"data"]))
+
+token = b""
+for seg in sorted(rules["capture"]["segments"], key=lambda s: s["segment"]):
+    y = heard[seg["start_frame"]:seg["start_frame"] + seg["frames"]]
+    shot = {src: (t, amp) for t, src, amp in seg["calibration_impulses"]}
+    # H[d][i][j]: how loud source j is at microphone i after d frames
+    H = [[[F(y[shot[j][0] + d][i], shot[j][1]) for j in (0, 1)] for i in (0, 1)] for d in range(14)]
+    (a, b), (c, e) = H[0]
+    det, x = a * e - b * c, []
+    for t in range(len(y)):                             # remove known echoes, then undo H[0]
+        r = [y[t][i] - sum(H[d][i][j] * x[t - d][j] for d in range(1, min(13, t) + 1) for j in (0, 1))
+             for i in (0, 1)]
+        x.append(((e * r[0] - b * r[1]) / det, (a * r[1] - c * r[0]) / det))
+    for k in range(seg["symbol_pairs"]):
+        hi, lo = (int(v / 70 + 8) for v in x[seg["readout_start"] + k * seg["symbol_stride"]])
+        token += bytes([hi << 4 | lo])
+token = token.hex().encode()
+
+ct, info = chunks[b"bDAT"], rules["archive"]
+key, nonce = hashlib.sha256(token).digest(), bytes.fromhex(info["nonce"])
+stream = b"".join(hmac.digest(key, nonce + i.to_bytes(4, "big"), "sha256") for i in range(len(ct) // 32 + 1))
+inner = zlib.decompress(bytes(p ^ q for p, q in zip(ct, stream)))
+print("inner WAV matches:", hashlib.sha256(inner).hexdigest() == info["sha256"])
+open("inner.wav", "wb").write(inner)
+```
+
 All solvers are Python 3 (stdlib + `numpy`), one file per stage:
 
 - **GitHub:** https://github.com/Ahamed-2008/bypass_ctf_2026/tree/main/scripts/seattle-subway-echo

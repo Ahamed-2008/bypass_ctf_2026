@@ -4,7 +4,7 @@ ctf: "BYPASS CTF 2026-27"
 date: 2026-12-28
 category: forensics
 difficulty: TBD
-points: TBD
+points: 200
 flag_format: "BYPASS_CTF{...}"
 author: "TBD"
 ---
@@ -76,7 +76,33 @@ The result self-verifies: a wrong key or rule gives random bytes, while the righ
 
 ## 4. Script
 
-The full solve is Python 3 standard library only and reproduces the flag from the two raw files in under a second:
+The whole solve fits in one short script (`python3 solve.py capture.pcap dump.bin`):
+
+```python
+import hashlib, re, struct, sys
+
+cap, blob = (open(p, "rb").read() for p in sys.argv[1:3])
+txids, pos = [], 24                                  # skip the pcap file header
+while pos < len(cap):
+    size = struct.unpack("<I", cap[pos + 8:pos + 12])[0]
+    frame = cap[pos + 16:pos + 16 + size]
+    txids.append(frame[42:44])                       # 14 Ethernet + 20 IPv4 + 8 UDP
+    pos += 16 + size
+print("high bytes:", bytes(t[0] for t in txids).decode())
+key = bytes(t[1] for t in txids)
+print("key       :", key.hex())
+stream = b"".join(hashlib.sha256(key + b"CTR" + i.to_bytes(4, "big")).digest() for i in range(16))
+plain = bytes(a ^ b for a, b in zip(blob, stream))
+print("flag      :", re.search(rb"BYPASS_CTF\{.*?\}", plain).group().decode())
+```
+
+```text
+high bytes: USE_THE_LOW_IDS!
+key       : 3285e642a1affbbb46ffa9749cebe34a
+flag      : BYPASS_CTF{dns_txid_br34dcrumb_n0_s1gn4tur3_cr0ss_4rt1f4ct}
+```
+
+The repo version also prints the field-by-field comparison. It is Python 3 standard library only and reproduces the flag from the two raw files in under a second:
 
 - **GitHub:** https://github.com/Ahamed-2008/bypass_ctf_2026/tree/main/scripts/crossstalk-scripts
 

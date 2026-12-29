@@ -4,7 +4,7 @@ ctf: "BYPASS CTF 2026-27"
 date: 2026-12-28
 category: misc
 difficulty: TBD
-points: TBD
+points: 200
 flag_format: "BYPASS_CTF{...}"
 author: "jasuskixd"
 ---
@@ -99,6 +99,54 @@ The archive shares its design and many of its puzzles with **Hollow Automaton**,
 The result self-verifies: a wrong answer gives a wrong keystream, and the next layer fails to decompress. Reaching layer 55 means both answers in every earlier layer were exactly right.
 
 ## 4. Script
+
+This does stage 1 and opens the first layer (`python3 opening.py Cordyceps_Census.csv`):
+
+```python
+import base64, collections, csv, hashlib, json, sys, zlib
+
+csv.field_size_limit(10**9)
+rows = [(t, i, v) for t, i, v in list(csv.reader(open(sys.argv[1], encoding="utf-8")))[1:]]
+grid = [[int(d) for d in v] for t, _, v in rows if t == "grid"]
+glyphs = [g for _, g in sorted((int(i), json.loads(v)) for t, i, v in rows if t == "glyph")]
+
+def solve(g):
+    """fill the sudoku in place, trying the blank with the fewest options first"""
+    blanks = [(r, c) for r in range(9) for c in range(9) if not g[r][c]]
+    if not blanks:
+        return True
+    def options(cell):
+        r, c = cell
+        used = set(g[r]) | {row[c] for row in g}
+        used |= {g[r // 3 * 3 + a][c // 3 * 3 + b] for a in range(3) for b in range(3)}
+        return [d for d in range(1, 10) if d not in used]
+    r, c = min(blanks, key=lambda cell: len(options(cell)))
+    for d in options((r, c)):
+        g[r][c] = d
+        if solve(g):
+            return True
+    g[r][c] = 0
+    return False
+
+solve(grid)
+dispatch = "".join(symbols[grid[r][c] - 1] for r, c, symbols in glyphs)
+print(dispatch)
+
+parts = collections.defaultdict(dict)
+for t, i, v in rows:
+    if t == "archive":
+        layer, part, _ = map(int, i.split(":"))
+        parts[layer][part] = v
+
+def open_layer(n, previous):
+    """previous = the dispatch for layer 1, then both answers of layer n-1 joined by a newline"""
+    ct = base64.b64decode("".join(parts[n][p] for p in sorted(parts[n])))
+    stream = hashlib.shake_256(b"CC" + n.to_bytes(4, "big") + previous.encode()).digest(len(ct))
+    return zlib.decompress(bytes(a ^ b for a, b in zip(ct, stream))).decode()
+
+for record in csv.DictReader(open_layer(1, dispatch).splitlines(True)):
+    print(record["name"])
+```
 
 The full solve is Python 3 with `numpy`, `sympy`, `networkx` and `ortools`, plus one small C++ helper.
 

@@ -91,6 +91,29 @@ Every answer self-verifies against the next page's SHA-256, so there is no guess
 
 ## 4. Script
 
+Every page is opened by the same function. This shows both ends of the chain, page 1 from the token and
+page 24 from the last answer (`python3 open_page.py Marlenes_Ledger.json`):
+
+```python
+import base64, hashlib, hmac, json, struct, sys, zlib
+
+book = json.load(open(sys.argv[1]))["notebook"]
+
+def open_page(n, previous):
+    """raises if the previous answer is wrong"""
+    page = book["pages"][n - 1]
+    key = hashlib.sha256(previous.encode() + bytes.fromhex(book["salt"])).digest()
+    body = base64.b64decode(page["body"])
+    stream = b"".join(hmac.digest(key, struct.pack(">HI", n, i), "sha256") for i in range(len(body) // 32 + 1))
+    plain = zlib.decompress(bytes(a ^ b for a, b in zip(body, stream)))
+    assert hashlib.sha256(plain).hexdigest() == page["sha256"]
+    return plain.decode()
+
+token = "f7ddea4dabbab952353ab272d44057c3f9c67275041c56f4ec23fd01524f3cc2"
+print(json.loads(open_page(1, token))["description"][:60])
+print(open_page(24, "KRKP5X477YEB2SWGB23BYDUQUNY4TSU5RATZ6J5AZKXCDW4M"))      # the answer to note 23
+```
+
 The full solve is Python 3 (standard library, plus `numpy` for note 3) and reproduces the flag from the raw JSON in about 6 seconds:
 
 - **GitHub:** https://github.com/Ahamed-2008/bypass_ctf_2026/tree/main/scripts/marlenes-ledger-scripts

@@ -4,7 +4,7 @@ ctf: "BYPASS CTF 2026-27"
 date: 2026-12-28
 category: misc
 difficulty: TBD
-points: TBD
+points: 250
 flag_format: "BYPASS_CTF{...}"
 author: "jasuskixd"
 ---
@@ -86,6 +86,34 @@ code = FDAAAAFGEDGAFBF
 The result self-verifies: once the live rounds are done, the terminal prints the first two beats of the cutoff (`G, Q, HOT, 7` and `B, M, COLD, 36`). Both match the calculation, so the code can be checked before it is committed.
 
 ## 4. Script
+
+The final code can be worked out from the other answers alone:
+
+```python
+order   = "BFHGAEDC"                                  # Dispatch
+radio   = "214013625226260"
+rack    = "FFGGGAFFEGAAHCEEAIHCCEIIHHCDDIBBBBDD"      # Console
+beads   = "JBMGFDCAPNEQLKH"                           # Memory
+hot     = "BDJQR"                                     # Isolation
+replays = {2, 5, 8}                                   # arrival slots that lie
+
+position, direction, code = 0, 1, ""                  # East stairwell: first bead, moving forward
+for beat in range(15):
+    if beat % 8 + 1 in replays:
+        direction = -direction
+    hop = int(radio[beat]) + 1
+    position = (position + direction * hop) % 15
+    bead = beads[position]
+    socket = int(bead, 36)                            # A = 10, B = 11, ...
+    line = chr(65 + (socket + beat) % 25)
+    slot = (position + hop if line in hot else position - hop) % 36
+    code += rack[slot]
+    print(order[beat % 8], hop, bead, line, "HOT" if line in hot else "COLD", slot + 1, rack[slot])
+print(code)
+```
+
+The first two lines it prints, `B 3 G Q HOT 7 F` and `F 2 B M COLD 36 D`, contain the two beats the
+terminal shows. The last line is the code.
 
 The offline solve is Python 3 standard library only and reproduces all seven circuits and the final code in under a second. The live rounds need a browser on the running terminal:
 

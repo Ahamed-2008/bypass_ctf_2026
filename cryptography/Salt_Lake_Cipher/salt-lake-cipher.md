@@ -4,9 +4,9 @@ ctf: "BYPASS CTF 2026-27"
 date: 2026-12-28
 category: crypto
 difficulty: insane
-points: TBD
+points: 150
 flag_format: "BYPASS_CTF{...}"
-author: "devjr"
+author: "jasuskixd"
 ---
 
 # Salt Lake Cipher
@@ -15,11 +15,13 @@ author: "devjr"
 
 **Salt Lake Cipher** (single file: `Salt_Lake_Cipher.json`)
 
-> *"Each recovered page is one UTF-8 JSON puzzle record; the final page is an ASCII archive token. Restore the sealed archive using that token."* — the challenge shipped as a bare JSON whose own `register` note is the only prose; everything needed to solve it is spelled out inside the file.
+> *In the final days of the Firefly hospital, a researcher concealed a confidential report inside an unusual laboratory notebook. The surviving pages contain mathematical observations that appear unrelated, yet each experiment was part of a deliberate sequence. The researcher never wrote the report openly, and the only way to uncover its contents is to understand the experiments they left behind.*
+
+The file's own `register` note gives the rest: *"Each recovered page is one UTF-8 JSON puzzle record; the final page is an ASCII archive token. Restore the sealed archive using that token."*
 
 ## 2. Logic — how to find the weakness
 
-The JSON is a **stack of three nested layers**, each wrapped in the next, and nothing is hidden by obscurity—every rule needed to solve and decrypt is printed in the file, including the SHA-256 or CRC32 the next layer must match:
+The JSON is a **stack of three nested layers**, each wrapped in the next, and nothing is hidden by obscurity—every rule needed to solve and decrypt is printed in the file, including the SHA-256 or CRC32 the next layer must match. The prompt's *"deliberate sequence"* of experiments is meant literally:
 
 - *A notebook of experiments in plain sight, then sealed pages.* One `first_experiment` is given; the rest are encrypted. Almost every experiment contains a fixed, counted number of **deliberately corrupted rows**—the task is never "solve the system", it is "solve the system while rejecting the lies".
 - *Each page is protected by the result of the previous one.* The notebook is a **key chain**: a page's key is the hash of the previous answer's canonical JSON, so the pages must be solved strictly in order. The last page is an archive token.
@@ -163,9 +165,89 @@ Every layer self-verifies against the next SHA-256 or CRC32, so there is no gues
 
 ## 4. Script
 
+This is stage 2 in full, from the archive token to the dispatch (`python3 stage2.py Salt_Lake_Cipher.json`).
+The two hidden polynomials are split with the same idea as in **Obsidian Lattice**:
+
+```python
+import base64, hashlib, hmac, itertools, json, random, sys, zlib
+
+outer = json.load(open(sys.argv[1]))["sealed_archive"]
+token = "168da72a4b6efa03db08f3aa2f702b6edb52bb6542a130f52df0eb9a2c4a1c61"      # page 45
+key, nonce = hashlib.sha256(token.encode()).digest(), bytes.fromhex(outer["descriptor"]["nonce"])
+ct = base64.b64decode(outer["data"])
+stream = b"".join(hmac.digest(key, nonce + i.to_bytes(4, "big"), "sha256") for i in range(len(ct) // 32 + 1))
+inner = zlib.decompress(bytes(a ^ b for a, b in zip(ct, stream)))
+assert hashlib.sha256(inner).hexdigest() == outer["descriptor"]["sha256"]
+data = json.loads(inner)
+P = 65539                                           # the prime that the bench tests agree on
+
+def line(points):
+    """y = a*x + b through the most points"""
+    best = (0,)
+    for (x, y), (u, v) in itertools.combinations(points, 2):
+        if x != u:
+            a = (y - v) * pow(x - u, -1, P) % P
+            b = (y - a * x) % P
+            best = max(best, (sum((a * s + b - t) % P == 0 for s, t in points), a, b))
+    return best[1:]
+
+def interpolate(points):
+    """coefficients of the polynomial through the points, constant first"""
+    n = len(points)
+    rows = [[pow(x, k, P) for k in range(n)] + [y] for x, y in points]
+    for i in range(n):
+        j = next(j for j in range(i, n) if rows[j][i])
+        rows[i], rows[j] = rows[j], rows[i]
+        inv = pow(rows[i][i], -1, P)
+        rows[i] = [v * inv % P for v in rows[i]]
+        for j in range(n):
+            if j != i:
+                f = rows[j][i]
+                rows[j] = [(v - f * w) % P for v, w in zip(rows[j], rows[i])]
+    return [r[-1] for r in rows]
+
+def split(stream):
+    """f and g (degree 9) from noisy readings of f+g and f*g"""
+    tag = line([(x, t) for x, t, _, _ in stream["calibration"]])
+    out = line([(y, e) for _, _, y, e in stream["calibration"]])
+    undo = lambda v, m: (v - m[1]) * pow(m[0], -1, P) % P
+    pts = [(undo(t, tag), undo(s, out), undo(q, out)) for t, s, q in stream["samples"]]
+    value = lambda c, x: sum(k * pow(x, i, P) for i, k in enumerate(c)) % P
+    while True:                                     # 7 of 44 readings are false
+        s = interpolate([p[:2] for p in random.sample(pts, 10)])
+        good = [p for p in pts if value(s, p[0]) == p[1]]
+        if len(good) > 30:
+            break
+    q = interpolate([(x, z) for x, _, z in good[:19]])
+    d = [-4 * c % P for c in q]                     # (f+g)^2 - 4fg = (f-g)^2
+    for i, a in enumerate(s):
+        for j, b in enumerate(s):
+            d[i + j] = (d[i + j] + a * b) % P
+    h = [0] * 9 + [pow(d[18], (P + 1) // 4, P)]     # polynomial square root, from the top down
+    for k in range(8, -1, -1):
+        known = sum(h[i] * h[9 + k - i] for i in range(k + 1, 9))
+        h[k] = (d[9 + k] - known) * pow(2 * h[9], -1, P) % P
+    half = pow(2, -1, P)
+    return [(a + b) * half % P for a, b in zip(s, h)], [(a - b) * half % P for a, b in zip(s, h)]
+
+pack = lambda poly: b"".join((c & 0xFFFF).to_bytes(2, "big") for c in poly)
+polys = [pack(p) for stream in data["streams"] for p in split(stream)]
+for order in itertools.permutations(polys):
+    frame = b"".join(order)
+    n = int.from_bytes(frame[:2], "big")
+    if n < 75 and zlib.crc32(frame[2:2 + n]) == int.from_bytes(frame[2 + n:6 + n], "big"):
+        print(frame[2:2 + n].decode())
+        break
+```
+
 The solve is Python 3 in two stages. Stage 1 (the 44-experiment notebook and the dispatch recovery) is standard library only. Stage 2 (the folio chain) adds `numpy` and OR-Tools CP-SAT for the regression and grid-constraint cryptograms. The whole pipeline reproduces the flag from the raw JSON.
 
 - **GitHub:** https://github.com/Ahamed-2008/bypass_ctf_2026/tree/main/scripts/salt-lake-cipher
+
+```bash
+cp Salt_Lake_Cipher.json stage1_notebook/
+./run_all.sh
+```
 
 ## 5. Flag
 
