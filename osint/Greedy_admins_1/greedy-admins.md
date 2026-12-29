@@ -1,5 +1,5 @@
 ---
-title: "Greedy Admins"
+title: "Greedy Admins (Part 1)"
 ctf: "BYPASS CTF 2026-27"
 date: 2026-12-28
 category: osint
@@ -9,7 +9,7 @@ flag_format: "BYPASS_CTF{...}"
 author: "Jack Sparrow"
 ---
 
-# Greedy Admins
+# Greedy Admins (Part 1)
 
 ## 1. Problem
 
@@ -31,11 +31,6 @@ singh.make.me.richh@fam
 
 Removing only the family name (`singh`) and keeping the rest verbatim—including the double `h` and the `@fam` domain suffix—gives the Part 1 payload (`make.me.richh@fam`).
 
-Part 2 (`lol...pay_here_.jpeg`) reuses the exact same QR image and shifts the challenge from string extraction to OSINT pivoting:
-
-- *"The pen-holder wears many faces, and one remembers last year."* — the author/handle (`make.me.richh` / `singh.make.me.richh`) exists across multiple platforms, and an older profile/post/archive from the previous year holds the next clue.
-- *"Part one gave you something to carry. Do not leave it at the gate."* — the extracted handle from Part 1 is the pivot input for Part 2.
-
 ## 3. Attack method
 
 First, inspect Part 1 (`send_money_get_flag.jpeg`) and extract the UPI handle directly from the image header without sending any funds:
@@ -46,24 +41,26 @@ Remove surname  : singh.
 Carry forward   : make.me.richh@fam
 ```
 
-Submitting the stripped string in the flag wrapper yields the Part 1 flag (`BYPASS_CTF{make.me.richh@fam}`, or `BYPASS_CTF{.make.me.richh@fam}` if the separator dot is preserved).
+Submitting the stripped string in the flag wrapper yields the accepted Part 1 flag, `BYPASS_CTF{make.me.richh@fam}`. The separator dot after the surname goes with it.
 
-For Part 2 (`lol...pay_here_.jpeg`), verify first that no steganography, appended metadata, or modified QR payload was added to the second image compared to Part 1:
+| Reading | Result | Why |
+|---|---|---|
+| Drop `singh` only | `.make.me.richh@fam` | Leaves a stray separator |
+| Drop `@fam` as well | `make.me.richh` | "The road that starts where the name ends" is part of the answer |
+| Correct the spelling | `make.me.rich@fam` | "Add nothing, change nothing" |
+| Drop `singh.` | `make.me.richh@fam` | Fits every hint, and was accepted |
 
-```bash
-md5sum send_money_get_flag.jpeg lol...pay_here_.jpeg
-exiftool lol...pay_here_.jpeg
-binwalk lol...pay_here_.jpeg
-strings lol...pay_here_.jpeg | grep -iE "bypass|ctf|http|github|insta|twitter|reddit"
-zbarimg lol...pay_here_.jpeg
-```
-
-With the image confirmed as a pure pivot, enumerate the handle variants (`make.me.richh` and `singh.make.me.richh`) across public platforms—Google, GitHub, Instagram, X/Twitter, Reddit, and Pastebin—using `sherlock` or `maigret` and check 2025 archives/bios/posts (e.g., Wayback Machine) for references to debt, ledgers, or Bypass CTF.
+**Scope.** This writeup covers Part 1. Part 2 was not solved. Its image, `lol...pay_here_.jpeg`,
+is byte-for-byte the same file as Part 1's (MD5 `ff696045bf9bc7d68247f922df60e5ba`), so there is
+nothing extra hidden in it, and the next step has to come from the prompt.
 
 ## 4. Script
 
-No custom solver script was required for Part 1
+None needed. The ID is printed at the top of the image. To confirm the two images match:
 
+```bash
+md5sum send_money_get_flag.jpeg lol...pay_here_.jpeg
+```
 
 ## 5. Flag
 

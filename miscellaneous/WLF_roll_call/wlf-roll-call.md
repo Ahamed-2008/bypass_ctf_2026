@@ -1,6 +1,6 @@
 ---
 title: "WLF Roll Call"
-ctf: "BYPASS CTF 2025"
+ctf: "BYPASS CTF 2026-27"
 date: 2026-12-28
 category: misc
 difficulty: medium
@@ -60,6 +60,32 @@ In the inner CSV, solving the opening 9×9 Sudoku and reading the 57 `glyph` map
 DISPATCH-401A2A1E84018525306FDEF2CA79570BDF68DC09BB695500
 ```
 
+<details>
+<summary>All 36 puzzles, layer by layer</summary>
+
+| Layer | First puzzle | Second puzzle |
+|---|---|---|
+| 1 | State Bus | Scarred Inscription |
+| 2 | Sealed Cargo | Cipher Cages |
+| 3 | Fragmented Seating | Single-Pass Itinerary |
+| 4 | Walking Survey | Blackout Timetable |
+| 5 | Twofold Inventory | Alias Notebooks |
+| 6 | Interference Spectrum | Balanced Severance |
+| 7 | Factory Interlock | Matching Vault |
+| 8 | Ivory Mosaic: Missing Runs | Mosaic of Salt: Damaged Tesserae |
+| 9 | Copper Ledger: Split Settlement | Threefold Budget |
+| 10 | Unglossed Register | Drift Register |
+| 11 | Cold Constellation: Twin Plates | Sable Grammar: Fractured Dialects |
+| 12 | Mutual Preference | Causal Order |
+| 13 | Locked Circuit: Clockwork Labyrinth | Red Dispatch: Shared Rig |
+| 14 | Hidden Dendrite | Meridian Ash: Broken Datum |
+| 15 | Adjacent Powers | Anisotropic Survey |
+| 16 | Reservoir Relay | Coupled Placement |
+| 17 | Polyform Foundry | Weighted Syntax |
+| 18 | Relative Datum | Sequence Alignment |
+
+</details>
+
 A second helper (`wc_chain.py`) handles the SHAKE256 XOR + zlib decompression for each sequence `1`–`19`. The 18 sequences (36 records total) group cleanly into three problem families:
 
 - **Routing, scheduling & combinatorial optimization:** Sealed Cargo 15-item bin packing with incompatibilities (seq 2), Single-Pass Itinerary precedence-constrained Held-Karp DP (seq 3), Blackout Timetable gate-schedule inference and multi-budget Dijkstra (seq 4), Twofold Inventory 2-D meet-in-the-middle (seq 5), Interference Spectrum cost-minimizing 4-coloring and Balanced Severance 22-vertex bisection via NumPy (seq 6), Factory Interlock 5×3 job-shop scheduling (seq 7), Threefold Budget 3-D knapsack MITM (seq 9), Clockwork Labyrinth shortest path with keys/doors/switches and Red Dispatch 7-crew shared-rig scheduling (seq 13), Reservoir Relay min-cost flow and Coupled Placement 11-instrument QAP (seq 16), Mutual Preference stable matching (seq 12), and Polyform Foundry exact cover (seq 17).
@@ -73,6 +99,20 @@ All 36 inner records solved cleanly in Python (with NumPy vectorization on the l
 The chain helpers and intermediate solvers used during the solve are organized as:
 
 - **GitHub:** https://github.com/Ahamed-2008/bypass_ctf_2026/tree/main/scripts/wlf-roll-call
+
+- **Inner chain:** https://github.com/Ahamed-2008/bypass_ctf_2026/tree/main/scripts/shared-chain-solver
+
+```bash
+python3 solve_outer.py WLF_Roll_Call.csv      # in scripts/wlf-roll-call: C01-C35 and the token
+python3 solve_wlf.py WLF_Roll_Call.csv        # in scripts/shared-chain-solver: the flag
+```
+
+`solve_outer.py` has one short function per puzzle and takes a few seconds. `solve_wlf.py`
+restores the inner archive, recovers the dispatch and solves the 36 records in about two minutes.
+Both need `z3-solver`; the second also needs `numpy` and `g++`.
+
+The original per-puzzle solvers were run inline and not saved, so these were written again after
+the event and checked against the challenge file.
 
 ## 5. Flag
 

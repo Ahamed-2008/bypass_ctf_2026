@@ -62,7 +62,8 @@ def ghash(H, aad, ct):
     y = gf_mul(y ^ b2i(lenblock), H)
     return y
 
-# ---- handout data ----
+# ---- data from an EARLIER challenge instance, not the one in the writeup ----
+# For the final instance run: python3 solve.py transmissions.json
 ct1  = bytes.fromhex("e94feadebad6858d6021ea289c78b8d1")
 tag1 = bytes.fromhex("6688317161ddf83f7c18638b6c7a7ac0")
 ct2  = bytes.fromhex("e94feadebad6858d6021ea289c78bbd1")
@@ -98,4 +99,4 @@ print("self-check  : tag2 reproduced OK")
 forged = ghash(H, target_aad, target_ct) ^ S
 forged_hex = i2b(forged).hex()
 print("\nFORGED TAG :", forged_hex)
-print("FLAG       : BYPASS_CTF{%s}" % forged_hex)
+print("(earlier instance: this is not the flag in the writeup)")

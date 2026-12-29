@@ -1,6 +1,6 @@
 ---
 title: "Palimpsest Index"
-ctf: "BYPASS CTF 2025"
+ctf: "BYPASS CTF 2026-27"
 date: 2026-12-27
 category: forensics
 difficulty: hard
@@ -27,7 +27,8 @@ Reading the index records shows the structure: there are 24 sequence numbers, an
 one has five candidate entries. All 120 candidates pass their SHA-256 check, so the hash
 alone cannot pick the real entry at each step — that is the trap. What does pick them is
 the `prev` link each entry carries: only one candidate per step continues the chain, so
-there is a single valid path from sequence 0 to sequence 22.
+there is a single valid path from sequence 0 to sequence 22. At sequence 23 all five candidates
+link back to that path, but they all give the same dispatch, so the choice does not matter.
 
 The clock records matter because each payload is split across two "media" that run on
 offset clocks (medium 0 is 7876 ticks ahead of reference, medium 1 is 3379 ahead, with a
@@ -38,8 +39,8 @@ at the clock-corrected times, not the raw ones.
 
 Parsing the image by its type markers (`CLK2`, `HIX2`, `PLF2`) and keeping only
 records whose trailing CRC32 checks out separates the real data from the noise. Walking
-the index entries by `prev` link, rather than by hash, reconstructs the one true chain
-seq 0 → 22.
+the index entries by `prev` link, rather than by hash, reconstructs the one true chain,
+seq 0 → 22, plus any of the five entries at seq 23.
 
 For each entry on that chain, the two 16-byte fragments nearest its clock-corrected time
 (one per medium) are taken and XORed with the previous entry's digest. Most of what comes
@@ -60,6 +61,14 @@ accepted).
 ## 4. Script
 
 - **GitHub:** https://github.com/Ahamed-2008/bypass_ctf_2026/tree/main/scripts/palimpsest-index
+
+```bash
+python3 parse.py Palimpsest_Index.img records.pkl   # keep records with a valid CRC32
+python3 clocks.py records.pkl                       # recover the two clock offsets
+python3 tree.py chain.py records.pkl                # walk the chain and print the dispatch
+```
+
+`chain.py` holds the recovered offsets as constants (`OFF`).
 
 ## 5. Flag
 

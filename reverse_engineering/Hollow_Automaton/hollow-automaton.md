@@ -2,7 +2,7 @@
 title: "Hollow Automaton"
 ctf: "BYPASS CTF 2026-27"
 date: 2026-12-28
-category: TBD
+category: reverse
 difficulty: TBD
 points: TBD
 flag_format: "BYPASS_CTF{...}"
@@ -94,7 +94,7 @@ The result self-verifies: a wrong answer gives a wrong keystream, and the next l
 
 ## 4. Script
 
-The full solve is Python 3 with `numpy`, `sympy`, `networkx` and `ortools`, plus one small C++ helper. It reproduces the flag from the raw file
+The full solve is Python 3 with `numpy`, `sympy`, `networkx` and `ortools`, plus one small C++ helper. It reproduces the flag from the raw file:
 
 - **GitHub:** https://github.com/Ahamed-2008/bypass_ctf_2026/tree/main/scripts/hollow-automaton
 

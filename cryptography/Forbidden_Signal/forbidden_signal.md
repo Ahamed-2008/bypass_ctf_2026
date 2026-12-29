@@ -1,6 +1,6 @@
 ---
 title: "AES-GCM Nonce Reuse Forgery"
-ctf: "BYPASS CTF 2025"
+ctf: "BYPASS CTF 2026-27"
 date: 2026-12-27
 category: crypto
 difficulty: medium
@@ -87,10 +87,65 @@ rolled a non-standard field.)
 
 ## 4. Script
 
-The full solver — recover `H`, recover `S`, forge, across all conventions — lives in the
-repo rather than inline here:
+For the standard convention, the whole attack fits in a few lines:
+
+```python
+import json, sys
+R = 0xE1 << 120                                  # NIST bit order: x^0 is the top bit
+def mul(a, b):
+    z = 0
+    for i in range(127, -1, -1):
+        if a >> i & 1: z ^= b
+        b = b >> 1 ^ (R if b & 1 else 0)
+    return z
+def power(a, n):
+    r = 1 << 127                                 # the field's 1
+    while n:
+        if n & 1: r = mul(r, a)
+        a = mul(a, a); n >>= 1
+    return r
+def ghash(h, aad, ct):
+    pad = lambda b: b + bytes(-len(b) % 16)
+    data, y = pad(aad) + pad(ct) + (8 * len(aad)).to_bytes(8, "big") + (8 * len(ct)).to_bytes(8, "big"), 0
+    for i in range(0, len(data), 16): y = mul(y ^ int.from_bytes(data[i:i+16], "big"), h)
+    return y
+
+d = {k: bytes.fromhex(v) for k, v in json.load(open(sys.argv[1])).items()}
+n = lambda k: int.from_bytes(d[k], "big")
+h2 = mul(n("tag1") ^ n("tag2"), power(n("ct1") ^ n("ct2"), 2**128 - 2))   # H^2 = dT / dC
+h = power(h2, 2**127)                                                     # unique square root
+s = n("tag1") ^ ghash(h, d["aad1"], d["ct1"])
+assert s == n("tag2") ^ ghash(h, d["aad2"], d["ct2"])
+print(f"{ghash(h, d['target_aad'], d['target_ct']) ^ s:032x}")
+```
+
+Run on this instance's `transmissions.json`, it prints the flag's tag:
+
+```json
+{
+  "nonce": "9b923edfaf5abc4ebfcdbe5e",
+  "aad1": "",
+  "ct1": "627085b9e9348f46961cdae50e158384",
+  "tag1": "1108326fbadd057297973b50563d8022",
+  "aad2": "",
+  "ct2": "627085b9e9348f46961cdae50e158084",
+  "tag2": "9c5b20f3569e9896681a71f9685f8eb7",
+  "target_aad": "636865636b706f696e742d636c6561722d7369676e616c",
+  "target_ct": "a5a5f1c8f55daa17399f96b8f5e349e54afc20a0ec9090631b5c33da54660601e7ad60cf7a06b16e9dfe455c9a6629fb"
+}
+```
+
+The full solver, which covers every convention, is in the repo:
 
 - **GitHub:** https://github.com/Ahamed-2008/bypass_ctf_2026/tree/main/scripts/forbidden_signal
+
+```bash
+python3 solve.py transmissions.json
+```
+
+`solve.py` prints one candidate tag per convention; the standard one is listed first.
+`forge.py`, `forge_alt.py` and `variants.py` hold data from the earlier instance, so their
+output does not match the flag below.
 
 ## 5. Flag
 

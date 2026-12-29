@@ -2,7 +2,7 @@
 title: "Cordyceps Census"
 ctf: "BYPASS CTF 2026-27"
 date: 2026-12-28
-category: TBD
+category: misc
 difficulty: TBD
 points: TBD
 flag_format: "BYPASS_CTF{...}"

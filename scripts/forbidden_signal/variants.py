@@ -36,6 +36,7 @@ def blocks(data):
         out.append(c)
     return out
 
+# data from an EARLIER challenge instance, not the one in the writeup
 ct1  = bytes.fromhex("e94feadebad6858d6021ea289c78b8d1")
 tag1 = bytes.fromhex("6688317161ddf83f7c18638b6c7a7ac0")
 ct2  = bytes.fromhex("e94feadebad6858d6021ea289c78bbd1")

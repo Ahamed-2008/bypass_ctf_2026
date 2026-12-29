@@ -91,7 +91,7 @@ Every answer self-verifies against the next page's SHA-256, so there is no guess
 
 ## 4. Script
 
-The full solve is Python 3 standard library only and reproduces the flag from the raw JSON in about 6 seconds:
+The full solve is Python 3 (standard library, plus `numpy` for note 3) and reproduces the flag from the raw JSON in about 6 seconds:
 
 - **GitHub:** https://github.com/Ahamed-2008/bypass_ctf_2026/tree/main/scripts/marlenes-ledger-scripts
 

@@ -1,6 +1,6 @@
 ---
 title: "Palimpsest (Field Cipher Machine)"
-ctf: "BYPASS CTF 2025"
+ctf: "BYPASS CTF 2026-27"
 date: 2026-12-27
 category: crypto
 difficulty: hard
@@ -49,6 +49,27 @@ next decode sharper. Worked all the way through, the stepping rule comes out as:
 5. It stops when there is no next wheel or that wheel already moved this keypress; the
    pointer stays on the last wheel that moved.
 
+In code, one keypress is:
+
+```python
+def step(wheel, direction, n):              # n = (plaintext_letter + wheel[pointer]) % 10
+    visited, pusher = [], None
+    while True:
+        wheel[n] = (wheel[n] + direction[n]) % 26
+        visited.append(n)
+        if pusher is not None and wheel[pusher] > wheel[n]:
+            direction[n] = -direction[n]
+        if wheel[n] in engaged[n]:
+            nxt = parent[n]
+        elif not children[n]:
+            nxt = -1
+        else:
+            nxt = children[n][0] if len(children[n]) == 1 or direction[n] == 1 else children[n][1]
+        if nxt < 0 or nxt in visited:
+            return n                        # the new pointer
+        pusher, n = n, nxt
+```
+
 Replaying the rebuilt machine reproduces all 14 calibration records and all 7 sample
 messages exactly — every ciphertext letter and every window. The end windows for the
 final message give the SHA-256 key, and the AES-GCM tag on `flag.enc` verifies under it,
@@ -62,6 +83,14 @@ For reference, the final message is
 ## 4. Script
 
 - **GitHub:** https://github.com/Ahamed-2008/bypass_ctf_2026/tree/main/scripts/palimpsest-machine
+
+`solve.py` is the complete solver. It replays all 14 calibration records and 7 sample messages,
+and decrypts the flag once they match. It needs `pycryptodome`. The `exploration/` folder has the
+rough scripts used to work out the stepping rule.
+
+```bash
+python3 solve.py /path/to/challenge_folder
+```
 
 ## 5. Flag
 

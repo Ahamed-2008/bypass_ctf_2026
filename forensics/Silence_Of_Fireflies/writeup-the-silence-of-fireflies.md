@@ -40,18 +40,22 @@ BYPASS_CTF(D0NT_TRUST_Y0UR_34RS)
 
 **Stage 2 — the spectrogram.** Use a 512-sample Hann window and a 280-sample hop. Plot the log magnitude with time running left to right and frequency increasing upward. Crop above the Morse carrier to make both rows of lettering easy to read.
 
+![Spectrogram of the joined recordings, with two rows of Hylian lettering](spectrogram.png)
+
 | Row | Transcription |
 |---|---|
 | Top | `BYPASSCTFYOUCANT` |
 | Bottom | `RUSTSPECTRO` |
 
-The glyphs match the Hylian alphabet. Some letters share a glyph, including `F` and `R`, so the surrounding letters determine which reading fits. [Hylian alphabet reference](https://zeldadungeon.net/wiki/Hylian_%28Language%29)
+The glyphs match the Hylian alphabet. Some letters share a glyph, including `F` and `R`, so the surrounding letters determine which reading fits. Repeated shapes help: the two identical glyphs at positions 5 and 6 are the `SS` in `BYPASS`, and the known prefix `BYPASSCTF` gives nine positions to read the rest from. [Hylian alphabet reference](https://zeldadungeon.net/wiki/Hylian_%28Language%29)
 
 **Where it can go wrong.** The Morse output was my first submission candidate, but it was the clue. The other trap is reading the end of the top row as **“YOU CAN’T.”** The line break falls after the first letter of **TRUST**. Join the rows before splitting them into words. The image omits separators, so put the phrase inside the standard flag wrapper and separate the words with underscores.
 
 ## 4. Script
 
 **Github:** https://github.com/Ahamed-2008/bypass_ctf_2026/tree/main/scripts/the-silence-of-fireflies-scripts
+
+`solve.py` prints the Morse text and saves the spectrogram above as `fireflies-spectrogram.png`.
 
 ```bash
 python3 -m pip install -r requirements.txt

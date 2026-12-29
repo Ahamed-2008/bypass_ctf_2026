@@ -18,3 +18,18 @@ def ransac(X,Y,p,need,it=200000):
         if g>b[0]:b=(g,h)
         if g>=need:break
     return b
+def gf2solve(rows,n):
+    """rows: n coefficient bits plus the right-hand side in bit n; the unique solution as an int, else None"""
+    B={}
+    for r in rows:
+        for b,v in B.items():
+            if r>>b&1:r^=v
+        c=r&((1<<n)-1)
+        if not c:
+            if r:return None
+            continue
+        p=c.bit_length()-1
+        for b in B:
+            if B[b]>>p&1:B[b]^=r
+        B[p]=r
+    return sum((B[b]>>n&1)<<b for b in B) if len(B)==n else None

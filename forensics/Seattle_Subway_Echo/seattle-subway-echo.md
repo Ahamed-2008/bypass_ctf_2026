@@ -93,6 +93,10 @@ All solvers are Python 3 (stdlib + `numpy`), one file per stage:
 
 - **GitHub:** https://github.com/Ahamed-2008/bypass_ctf_2026/tree/main/scripts/seattle-subway-echo
 
+```bash
+./solve_all.sh Seattle_Subway_Echo.wav
+```
+
 ## 5. Flag
 
 ```text

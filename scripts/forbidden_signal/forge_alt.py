@@ -54,6 +54,7 @@ def ghash(mul, H, aad, ct):
     lb = (len(aad)*8).to_bytes(8,'big') + (len(ct)*8).to_bytes(8,'big')
     return mul(y ^ b2i(lb), H)
 
+# data from an EARLIER challenge instance, not the one in the writeup
 ct1  = bytes.fromhex("e94feadebad6858d6021ea289c78b8d1")
 tag1 = bytes.fromhex("6688317161ddf83f7c18638b6c7a7ac0")
 ct2  = bytes.fromhex("e94feadebad6858d6021ea289c78bbd1")

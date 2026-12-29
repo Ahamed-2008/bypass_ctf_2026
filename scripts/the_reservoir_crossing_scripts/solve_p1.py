@@ -1,4 +1,5 @@
 import json
+import os
 import heapq
 import hashlib
 import hmac
@@ -6,7 +7,7 @@ import struct
 import base64
 import zlib
 
-with open('/working_dir/c_8e446862be05a9b6/user_uploaded_files/ttl=63d/user_uploaded/The_Reservoir_Crossing.txt', 'r') as f:
+with open(os.environ.get('RESERVOIR', 'The_Reservoir_Crossing.txt'), 'r') as f:
     data = json.load(f)
 
 def solve_fuel_route(task):

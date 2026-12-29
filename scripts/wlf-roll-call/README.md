@@ -4,6 +4,7 @@ Scripts used to decrypt and solve the two-layer **WLF Roll Call** CTF challenge 
 
 ## Files
 
+- `solve_outer.py` — Solves `C01`–`C35` in order and prints the archive token. Each page is checked by its SHA-256 digest.
 - `chain.py` — Outer layer (`C01`–`C35`) BLAKE2b stream decryptor, SHA-256 digest verifier, and JSON cache helper.
 - `solve_archive.py` — Extracts the inner `WLF_Roll_Call_restored.csv` archive from `archive_data` rows `0`–`6` using the page 36 token (`HMAC-SHA256` CTR + `zlib`) and solves the opening 9×9 Sudoku to recover the initial `DISPATCH-...` key.
 - `wc_chain.py` — Inner layer (`WC` sequences `1`–`19`) `SHAKE256` XOR + `zlib` decryptor and CSV record parser.
@@ -12,6 +13,7 @@ Scripts used to decrypt and solve the two-layer **WLF Roll Call** CTF challenge 
 ## Requirements
 
 - Python 3.10+
+- `z3-solver` (used by `solve_outer.py`)
 - `numpy` (used for vectorized solvers such as Balanced Severance, Threefold Budget, and Mosaic of Salt)
 
 ## Quick usage
@@ -19,13 +21,13 @@ Scripts used to decrypt and solve the two-layer **WLF Roll Call** CTF challenge 
 Place `WLF_Roll_Call.csv` in the working directory (or set `WLF_CSV=/path/to/WLF_Roll_Call.csv`):
 
 ```bash
-# Restore inner archive once cache.json has page 36
-python3 solve_archive.py
+# Solve the outer layer and print the archive token
+python3 solve_outer.py WLF_Roll_Call.csv
 
-# Run the 24x24 damaged nonogram solver (requires wc_seq8.csv)
-python3 solve_seq8_r0.py
+# Solve the inner chain and print the flag
+python3 ../shared-chain-solver/solve_wlf.py WLF_Roll_Call.csv
 ```
 
 ### Note
 
-Only the saved standalone scripts are included directly here; the per-record solvers for `C01`–`C35` and `WC` sequences `1`–`18` were executed inline against `chain.py` and `wc_chain.py` during the solve.
+`solve_archive.py` and `solve_seq8_r0.py` are the originals from the solve. They read intermediate files (`cache.json`, `wc_seq8.csv`) that the two commands above do not need.

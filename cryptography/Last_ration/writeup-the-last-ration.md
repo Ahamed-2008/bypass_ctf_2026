@@ -1,6 +1,6 @@
 ---
 title: "The Last Ration"
-ctf: "BYPASS CTF 2025"
+ctf: "BYPASS CTF 2026-27"
 date: 2026-12-27
 category: crypto
 difficulty: hard
@@ -63,6 +63,13 @@ even read.
 ## 4. Script
 
 - **GitHub:** https://github.com/Ahamed-2008/bypass_ctf_2026/tree/main/scripts/the-last-ration
+
+Needs `fpylll`. `challenge.json` is the supplied JSON file.
+
+```bash
+python3 match.py challenge.json matches.json
+python3 solve.py challenge.json matches.json
+```
 
 ## 5. Flag
 

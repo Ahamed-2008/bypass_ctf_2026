@@ -93,6 +93,11 @@ The solve is split into one script per stage.
 
 - **GitHub:** https://github.com/Ahamed-2008/bypass_ctf_2026/tree/main/scripts/the-ladder-tax
 
+Put `The_Ladder_Tax.png` next to the scripts. Needs `numpy`, `Pillow` and `g++`.
+
+```bash
+./run.sh
+```
 
 ## 5. Flag
 

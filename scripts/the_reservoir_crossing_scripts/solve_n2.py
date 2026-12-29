@@ -2,7 +2,7 @@ import json
 from collections import Counter
 from nb_util import decrypt_page
 
-with open('/working_dir/c_8e446862be05a9b6/page_2.json', 'r') as f:
+with open('page_2.json', 'r') as f:
     p2 = json.load(f)
 
 s = p2['evidence'][0]['json']
