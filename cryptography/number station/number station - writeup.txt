@@ -5,7 +5,6 @@
 1. CHALLENGE INFO
 ------------------------------------------------------------------------------
 Name     : number station
-Category : <fill in>
 Points   : 200
 Author   : Jack Sparrow
 Flavor   : "An old transmitter still broadcasts on a dead frequency. Every
@@ -63,7 +62,7 @@ printable they were. One was fully printable:
 ------------------------------------------------------------------------------
 pip install pycryptodome gmpy2 sympy
 python3 number_station.py beacon.json
-Full script (number_station.py): refer GitHub -> <fill in repo link>
+Full script (number_station.py): refer GitHub 
 
 7. FLAG
 ------------------------------------------------------------------------------
