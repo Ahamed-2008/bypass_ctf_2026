@@ -1,4 +1,4 @@
-============================================================
+8============================================================
 TRIPLE THREAT
 ============================================================
 
@@ -233,7 +233,7 @@ Stage 3: no script, solved by playing.
 7. FLAG
 ------------------------------------------------------------
 
-Screenshot: refer to GitHub.
+
 
 Lesson: one variable should do one job. Stage 1 broke because checkpoint
 controlled both the popup and the race progress.
