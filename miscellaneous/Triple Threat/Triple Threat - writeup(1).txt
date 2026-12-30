@@ -232,7 +232,7 @@ Stage 3: no script, solved by playing.
 
 7. FLAG
 ------------------------------------------------------------
-
+refer screenshot in github
 
 
 Lesson: one variable should do one job. Stage 1 broke because checkpoint
