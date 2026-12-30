@@ -61,7 +61,7 @@ L3: stream = SHAKE256("SE" || record number || previous answers)
 -------------------------------------------------------------------------------
 pip install numpy
 python3 solve.py Pittsburgh_Checkpoint.cvm
-Full script: solve.py (separate file), GitHub: <fill in>
+Full script: solve.py (separate file), GitHub: refer github
 
 7. FLAG
 -------------------------------------------------------------------------------
