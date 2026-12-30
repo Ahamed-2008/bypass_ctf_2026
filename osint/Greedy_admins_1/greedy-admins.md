@@ -80,9 +80,7 @@ The dot after the surname goes with it.
 | Correct the spelling | `make.me.rich@fam` | "Add nothing, change nothing" |
 | Drop `singh.` | `make.me.richh@fam` | Fits every hint, and was accepted |
 
-**Scope.** This writeup covers Part 1. Part 2 was not solved. Its image, `lol...pay_here_.jpeg`,
-is byte-for-byte the same file as Part 1's (MD5 `ff696045bf9bc7d68247f922df60e5ba`), so there is
-nothing extra hidden in it, and the next step has to come from the prompt.
+
 
 ## 4. Script
 
