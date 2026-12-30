@@ -5,7 +5,7 @@
 1. CHALLENGE INFO
 -----------------
 Name        : Aster Meridian
-Files       : Aster_Meridian6.png (1910x1280, 754871 bytes)
+Files       : Aster_Meridian6.png
 Flag format : BYPASS_CTF{...}
 
 2. TL;DR
