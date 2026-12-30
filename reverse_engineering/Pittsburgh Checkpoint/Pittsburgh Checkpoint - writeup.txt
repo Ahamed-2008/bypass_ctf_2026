@@ -3,9 +3,9 @@ Pittsburgh Checkpoint - writeup
 ===============================================================================
 1. CHALLENGE INFO
 -------------------------------------------------------------------------------
-Name: Pittsburgh Checkpoint   Category: <fill in>   Points: 150
+Name: Pittsburgh Checkpoint     Points: 150
 Author: jasuskixd             Flag format: BYPASS_CTF{...}
-File: Pittsburgh_Checkpoint.cvm (522128 bytes)
+File: Pittsburgh_Checkpoint.cvm
 Flavor: Inside a deserted Pittsburgh checkpoint, an old FEDRA controller
 survived long after its operators disappeared. Its memory contains unfamiliar
 instructions, diagnostic traces and several recorded program states. The
