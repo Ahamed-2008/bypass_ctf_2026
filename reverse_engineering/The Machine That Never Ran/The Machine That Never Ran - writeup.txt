@@ -3,7 +3,7 @@ THE MACHINE THAT NEVER RAN - WRITEUP
 ================================================================================
 1. CHALLENGE INFO
 -----------------
-Name:     The Machine That Never Ran       Category: <fill in>
+Name:     The Machine That Never Ran      
 Points:   250                              Author:   devjr
 Flavor:   "A crate of papers came with a mechanical computer"
 Files:    the-machine (ELF64 x86-64, static, stripped, 26712 bytes)
@@ -60,7 +60,7 @@ answer is also in memory at 0x10085b0 (gdb, break at 0x10031f5).
 ---------------
 pip install: nothing needed (Python 3 standard library only)
 Run:         chmod +x the-machine && python3 solve.py ./the-machine
-Full script: solve.py, on my GitHub: <fill in GitHub link>
+Full script: refer github 
 
 7. FLAG
 -------
