@@ -62,7 +62,7 @@ wrong key, so every layer tells me if my answers were right.
 
 6. SOLVE SCRIPT
 ---------------
-Script  : Palimpsest_Index.py (separate file, refer GitHub: <fill in link>)
+Script  : Palimpsest_Index.py (separate file, refer GitHub
 Install : pip install numpy ortools
 Run     : python3 Palimpsest_Index.py Palimpsest_Index.img
 
