@@ -62,7 +62,7 @@
 6. SOLVE SCRIPT      pip install numpy sympy
 -----------------------------------------------------------------------------
   Full script: refer GitHub (WLF_Midnight_Dispatch.py)
-  python3 WLF_Midnight_Dispatch.py WLF_Midnight_Dispatch.pcap        (~4 s)
+  python3 WLF_Midnight_Dispatch.py WLF_Midnight_Dispatch.pcap       
 
 7. FLAG
 -----------------------------------------------------------------------------
