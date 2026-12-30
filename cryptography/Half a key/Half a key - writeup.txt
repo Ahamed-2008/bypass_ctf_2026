@@ -75,8 +75,7 @@ I re-ran solve.py on the real data. It prints the flag in ~1.7 s.
 ---------------
 pip install fpylll cysignals pycryptodome sympy
 python3 solve.py leak.json
-Full script: solve.py (separate download).
-GitHub: <fill in repo link>/solve.py
+Full script: refer github 
 
 7. FLAG
 -------
